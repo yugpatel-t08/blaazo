@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg: #000000;
+  --yellow: #ffe680;        /* soft light yellow */
+  --yellow-glow: #ffd95c;
+  --white: #ffffff;
+  --muted: rgba(255,255,255,0.55);
+  --bar-bg: rgba(255,255,255,0.12);
+  --bar-fill: #ffffff;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+html, body{
+  background:
+    radial-gradient(ellipse 65% 55% at 12% 5%,  rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 35%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 95%, rgba(255,255,255,0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 75%),
+    #000;
+  background-attachment: fixed;
+  background-color: #000;
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body.locked{ overflow: hidden; height: 100vh; }
+
+/* ================= LOADER ================= */
+.loader{
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .6s ease, visibility .6s ease;
+}
+.loader.hide{
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Word being typed */
+.brand{
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  font-weight: 700;
+  font-size: clamp(48px, 9vw, 120px);
+  letter-spacing: 6px;
+  line-height: 1;
+  user-select: none;
+  margin-bottom: 32px;
+}
+
+.brand .letter{
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(6px);
+  /* slice reveal */
+  clip-path: inset(0 100% 0 0);
+  transition:
+    opacity .35s ease,
+    transform .45s cubic-bezier(.2,.8,.2,1),
+    filter .45s ease,
+    clip-path .55s cubic-bezier(.2,.8,.2,1);
+}
+.brand .letter.in{
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  clip-path: inset(0 0 0 0);
+}
+
+.brand .y{
+  color: var(--yellow);
+  text-shadow:
+    0 0 22px rgba(255,224,128,0.40),
+    0 3px 0 rgba(0,0,0,0.55),
+    0 10px 26px rgba(0,0,0,0.70);
+}
+.brand .w{
+  color: var(--white);
+  text-shadow:
+    0 3px 0 rgba(0,0,0,0.55),
+    0 10px 26px rgba(0,0,0,0.65);
+}
+
+/* Progress bar (matches the thin white line in the video) */
+.progress{
+  position: relative;
+  width: clamp(220px, 28vw, 420px);
+  height: 2px;
+  background: var(--bar-bg);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress .fill{
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: var(--bar-fill);
+  border-radius: 2px;
+  transition: width .45s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 0 8px rgba(255,255,255,0.35);
+}
+
+/* Loader fly-out: word lifts toward where the navbar logo will sit */
+.brand.flyout{
+  transition: transform .9s cubic-bezier(.7,0,.2,1), font-size .9s cubic-bezier(.7,0,.2,1), letter-spacing .9s ease, margin .9s ease, opacity .6s ease .35s;
+}
+
+/* ================= NAVBAR ================= */
+.navbar{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  z-index: 1000;
+  transform: translateY(-110%);
+  transition: transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.navbar.show{ transform: translateY(0); }
+
+.nav-logo{
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 4px;
+  display: flex;
+  gap: 1px;
+}
+
+.nav-logo .y{
+  color: var(--yellow);
+  text-shadow: 0 0 12px rgba(255,224,128,0.35), 0 2px 6px rgba(0,0,0,0.7);
+}
+.nav-logo .w{
+  color: var(--white);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+}
+
+.nav-actions{
+  margin-left: auto;         
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn{
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1 px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .25s ease, color .25s ease, border-color .25s ease, transform .2s ease;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.65);
+}
+.btn:hover{
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+  transform: translateY(-1px);
+}
+.btn.ghost{
+  border-color: rgba(255,255,255,0.35);
+}
+.btn.solid{
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+.btn.solid:hover{
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+}
+
+/* ================= HERO / MAIN ================= */
+.main{
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1s ease .25s, transform 1s ease .25s;
+}
+.main.show{ opacity: 1; transform: translateY(0); }
+
+/* 3D perspective stage */
+.hero{ perspective: 1400px; }
+
+/* "Welcome to Blaazo" — per-letter 3D typewriter */
+.welcome{
+  font-size: clamp(12px, 7.5vw, 80px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  margin-bottom: 48px;
+  display: inline-block;
+  text-align: center;
+  transform-style: preserve-3d;
+  white-space: nowrap;
+}
+
+.welcome .ch{
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(60px) rotateX(-95deg) scale(.88) translateZ(0);
+  transform-origin: 50% 100% -12px;
+  filter: blur(6px);
+  text-shadow: none;                       /* no heavy shadow while animating — kills the flicker */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    opacity  .9s ease,
+    transform 1.1s cubic-bezier(.2,.9,.25,1.08),
+    filter   .9s ease,
+    text-shadow .65s ease .35s;            /* shadow fades in AFTER letter lands */
+  will-change: transform, opacity, filter;
+}
+.welcome .ch.in{
+  opacity: 1;
+  transform: translateY(0) rotateX(0deg) scale(1) translateZ(0);
+  filter: blur(0);
+}
+.welcome .ch.sp{ width: 0.35em; }
+
+.welcome .w{ color: #ffffff; }
+.welcome .w.in{
+  text-shadow:
+    0 2px 1px  rgba(0,0,0,0.95),
+    0 4px 2px  rgba(0,0,0,0.90),
+    0 6px 14px rgba(0,0,0,0.95),
+    0 12px 24px rgba(0,0,0,0.90),
+    0 20px 40px rgba(0,0,0,0.85),
+    0 34px 70px rgba(0,0,0,0.70);
+}
+.welcome .y{ color: var(--yellow); }
+.welcome .y.in{
+  text-shadow:
+    0 0 34px rgba(255,224,128,0.42),
+    0 2px 1px  rgba(0,0,0,0.95),
+    0 4px 2px  rgba(0,0,0,0.90),
+    0 6px 14px rgba(0,0,0,0.95),
+    0 12px 24px rgba(0,0,0,0.90),
+    0 20px 40px rgba(0,0,0,0.85),
+    0 34px 70px rgba(0,0,0,0.70);
+}
+
+/* Tagline — unfurls as one block, matching the welcome vibe */
+.tagline{
+  display: block;
+  margin: 0 auto;
+  max-width: 820px;
+  text-align: center;
+  color: #ffffff;
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-shadow: none;                       /* no heavy shadow while animating */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  opacity: 0;
+  transform: translateY(40px) rotateX(-55deg) scale(.96) translateZ(0);
+  transform-origin: 50% 100% -20px;
+  filter: blur(8px);
+  transition:
+    opacity .7s ease,
+    transform .9s cubic-bezier(.2,.9,.25,1.08),
+    filter .6s ease,
+    text-shadow .65s ease .25s;            /* shadow fades in AFTER landing */
+  will-change: transform, opacity, filter;
+}
+.tagline.show{
+  opacity: 1;
+  transform: translateY(0) rotateX(0deg) scale(1) translateZ(0);
+  filter: blur(0);
+  text-shadow:
+    0 1px 1px  rgba(0,0,0,0.95),
+    0 3px 2px  rgba(0,0,0,0.90),
+    0 5px 12px rgba(0,0,0,0.90),
+    0 10px 20px rgba(0,0,0,0.85),
+    0 18px 36px rgba(0,0,0,0.70),
+    0 28px 55px rgba(0,0,0,0.55);
+}
+.tagline .y{
+  color: var(--yellow);
+  text-shadow: none;
+  transition: text-shadow .65s ease .25s;
+}
+/* ===== "Let's Ride" glass CTA ===== */
+.ride-btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 44px auto 0;
+  padding: 16px 38px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #fff;
+
+  /* liquid glass */
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 14px 40px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.25),
+    inset 0 -1px 0 rgba(0,0,0,0.25);
+  position: relative;
+  overflow: hidden;
+
+  /* reveal-in (mirrors the tagline entrance) */
+  opacity: 0;
+  transform: translateY(26px) scale(.96);
+  filter: blur(6px);
+  transition:
+    opacity .7s ease,
+    transform .8s cubic-bezier(.2,.9,.25,1.08),
+    filter .6s ease,
+    background .35s ease,
+    border-color .35s ease,
+    box-shadow .45s ease;
+  will-change: transform, opacity, filter;
+}
+.ride-btn.show{
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+/* specular sheen sweep on hover */
+.ride-btn::after{
+  content:"";
+  position: absolute;
+  top: 0; left: -130%;
+  width: 55%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left .7s ease;
+}
+.ride-btn:hover{
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 224, 128, 0.45);
+  box-shadow:
+    0 20px 55px rgba(0,0,0,0.55),
+    0 0 40px rgba(255,224,128,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  transform: translateY(-3px) scale(1.02);
+}
+.ride-btn:hover::after{ left: 140%; }
+.ride-btn:active{ transform: translateY(-1px) scale(1); }
+.ride-arrow{
+  font-size: 1.15em;
+  color: var(--yellow);
+  transition: transform .3s ease;
+}
+.ride-btn:hover .ride-arrow{ transform: translateX(5px); }
+
+.tagline.show .y{
+  text-shadow:
+    0 0 26px rgba(255,224,128,0.42),
+    0 1px 1px  rgba(0,0,0,0.95),
+    0 3px 2px  rgba(0,0,0,0.90),
+    0 5px 12px rgba(0,0,0,0.95),
+    0 10px 20px rgba(0,0,0,0.88),
+    0 18px 36px rgba(0,0,0,0.70),
+    0 28px 55px rgba(0,0,0,0.55);
+}
+
+/* ================= ABOUT SECTION ================= */
+.about{
+  position: relative;
+  padding: 140px 24px 160px;
+  display: flex;
+  justify-content: center;
+}
+.about::before{
+  /* soft top-edge highlight to separate it from the hero */
+  content: "";
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: min(70%, 700px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%);
+}
+.about-inner{
+  max-width: 920px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ===== Liquid glass panel (wraps About Us + Why Our Website Stands Out) ===== */
+.glass{
+  position: relative;
+  padding: 70px 56px 80px;
+  border-radius: 28px;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 45%, rgba(255,255,255,0.05) 100%);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.45),
+    0 4px 16px rgba(0,0,0,0.30),
+    inset 0 1px 0 rgba(255,255,255,0.18),
+    inset 0 -1px 0 rgba(255,255,255,0.04);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Soft specular highlight — the "liquid" light-catch across the top */
+.glass::before{
+  content: "";
+  position: absolute;
+  top: -30%; left: -10%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 40%, transparent 70%);
+  filter: blur(30px);
+  z-index: 0;
+  pointer-events: none;
+}
+/* Warm accent glow — the yellow "reflection" on the opposite corner */
+.glass::after{
+  content: "";
+  position: absolute;
+  bottom: -25%; right: -10%;
+  width: 55%;
+  height: 55%;
+  background: radial-gradient(ellipse at center, rgba(255,224,128,0.10) 0%, rgba(255,224,128,0.03) 45%, transparent 70%);
+  filter: blur(40px);
+  z-index: 0;
+  pointer-events: none;
+}
+/* Keep all content above the glass highlights */
+.glass > *{ position: relative; z-index: 1; }
+
+@media (max-width: 640px){
+  .glass{ padding: 44px 22px 50px; border-radius: 22px; }
+}
+
+/* "About Us" pill label */
+.about-label{
+  display: inline-block;
+  font-size: clamp(14px, 1.25vw, 17px);
+  font-weight: 600;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 32px;
+  padding: 12px 26px;
+  border: 1px solid rgba(255,255,255,0.20);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+}
+
+/* Hero quote — strong, emotional (matches welcome headline shadow stack) */
+.about-quote{
+  font-size: clamp(30px, 4.8vw, 60px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  margin: 0 auto 36px;
+  max-width: 880px;
+  text-shadow:
+    0 2px 1px  rgba(0,0,0,0.95),
+    0 4px 2px  rgba(0,0,0,0.90),
+    0 6px 14px rgba(0,0,0,0.95),
+    0 12px 24px rgba(0,0,0,0.90),
+    0 20px 40px rgba(0,0,0,0.85),
+    0 34px 70px rgba(0,0,0,0.70);
+}
+.about-quote .y{
+  color: var(--yellow);
+  text-shadow:
+    0 0 34px rgba(255,224,128,0.42),
+    0 2px 1px  rgba(0,0,0,0.95),
+    0 4px 2px  rgba(0,0,0,0.90),
+    0 6px 14px rgba(0,0,0,0.95),
+    0 12px 24px rgba(0,0,0,0.90),
+    0 20px 40px rgba(0,0,0,0.85),
+    0 34px 70px rgba(0,0,0,0.70);
+}
+
+/* Subheading — main descriptor */
+.about-sub{
+  font-size: clamp(16px, 1.45vw, 19px);
+  font-weight: 500;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.92);
+  max-width: 740px;
+  margin: 0 auto 22px;
+  text-shadow:
+    0 1px 1px  rgba(0,0,0,0.85),
+    0 3px 8px  rgba(0,0,0,0.70),
+    0 8px 18px rgba(0,0,0,0.55);
+}
+
+/* Supporting line */
+.about-support{
+  font-size: clamp(14px, 1.25vw, 17px);
+  font-weight: 400;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.72);
+  max-width: 720px;
+  margin: 0 auto 44px;
+  text-shadow:
+    0 1px 1px  rgba(0,0,0,0.75),
+    0 3px 8px  rgba(0,0,0,0.55);
+}
+
+/* Micro trust-builder pill */
+.about-micro{
+  display: inline-block;
+  font-size: clamp(12px, 1vw, 14px);
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.78);
+  padding: 11px 24px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+/* Scroll-reveal — clean fade + lift, no flicker */
+.reveal{
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+  will-change: opacity, transform;
+}
+.reveal.in{
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal.d1{ transition-delay: .10s; }
+.reveal.d2{ transition-delay: .25s; }
+.reveal.d3{ transition-delay: .40s; }
+.reveal.d4{ transition-delay: .55s; }
+.reveal.d5{ transition-delay: .70s; }
+
+/* ================= WHY OUR WEBSITE STANDS OUT ================= */
+.stands-out{
+  position: relative;
+  padding: 40px 24px 160px;
+  display: flex;
+  justify-content: center;
+}
+.stands-inner{
+  max-width: 1200px;
+  width: 100%;
+  text-align: center;
+}
+
+.cards-row{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin: 32px 0 48px;
+}
+
+/* Group title — "For Drivers" / "For Passengers" */
+.group-title{
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #ffffff;
+  margin: 48px 0 0;
+  padding: 0;
+  text-shadow:
+    0 2px 1px  rgba(0,0,0,0.90),
+    0 4px 10px rgba(0,0,0,0.75),
+    0 10px 24px rgba(0,0,0,0.55);
+}
+.group-title::before,
+.group-title::after{
+  content: "";
+  display: inline-block;
+  width: 42px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,224,128,0.55), transparent);
+}
+.group-title .y{
+  color: var(--yellow);
+  text-shadow:
+    0 0 18px rgba(255,224,128,0.45),
+    0 2px 1px  rgba(0,0,0,0.90),
+    0 4px 10px rgba(0,0,0,0.75);
+}
+
+/* The card — black base, rotating yellow-to-white gradient rim */
+.card{
+  position: relative;
+  padding: 2px;                         /* this rim shows the rotating gradient */
+  border-radius: 16px;
+  background: #0d0d0d;
+  min-height: 300px;
+  overflow: hidden;
+  isolation: isolate;                   /* keeps backdrop-filter local */
+  box-shadow: 0 14px 42px rgba(0,0,0,0.55);
+}
+
+/* Rotating gradient strip (always running, not hover-based) */
+.card::before{
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 140px;
+  height: 640px;
+  margin-left: -70px;
+  margin-top: -320px;
+  background: linear-gradient(180deg,
+      #ffe680 0%,
+      #ffffff 35%,
+      #ffe680 65%,
+      #ffffff 100%);
+  animation: cardSpin 8s linear infinite;
+  transform-origin: center center;
+  z-index: 0;
+  opacity: 1;
+}
+
+/* Frosted-glass blur diffuses the rotating strip into a smoky glow */
+.card::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(13,13,13,0.40);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Inner content sits above the glow */
+.card .content{
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 296px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #141414 0%, #0a0a0a 70%, #0d0d0d 100%);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.card .num{
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--yellow);
+  opacity: 0.90;
+  text-shadow: 0 0 14px rgba(255,224,128,0.40), 0 2px 6px rgba(0,0,0,0.7);
+}
+
+.card .dot{
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 12px rgba(255,224,128,0.65);
+  margin-bottom: 18px;
+}
+
+.card h3{
+  font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+  color: #ffffff;
+  margin: 0 0 10px;
+  text-shadow:
+    0 1px 1px  rgba(0,0,0,0.85),
+    0 3px 8px  rgba(0,0,0,0.80),
+    0 8px 18px rgba(0,0,0,0.55);
+}
+
+.card p{
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.72);
+  margin: 0;
+  text-shadow:
+    0 1px 1px  rgba(0,0,0,0.75),
+    0 3px 6px  rgba(0,0,0,0.55);
+}
+
+.card .foot{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 22px;
+}
+
+/* Offset each card's rotation so they don't glow in sync */
+.cards-row .card:nth-child(1)::before{ animation-delay:  0s;    }
+.cards-row .card:nth-child(2)::before{ animation-delay: -2s;    }
+.cards-row .card:nth-child(3)::before{ animation-delay: -4s;    }
+.cards-row .card:nth-child(4)::before{ animation-delay: -6s;    }
+
+@keyframes cardSpin{
+  from{ transform: rotate(0deg); }
+  to  { transform: rotate(360deg); }
+}
+
+@media (max-width: 960px){
+  .cards-row{ grid-template-columns: repeat(2, 1fr); gap: 18px; }
+}
+@media (max-width: 560px){
+  .cards-row{ grid-template-columns: 1fr; gap: 16px; }
+  .card{ min-height: 260px; }
+}
+
+/* ================= WHAT WE OFFER  (Speedometer Dashboard) ================= */
+.offer{
+  position: relative;
+  padding: 40px 24px 160px;
+  display: flex;
+  justify-content: center;
+}
+.offer-inner{
+  max-width: 1200px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ===== Dashboard wrapper — BIG so everything fits cleanly ===== */
+.dash{
+  position: relative;
+  margin: 50px auto 0;
+  width: min(720px, 95vw);
+  height: min(720px, 95vw);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.gauge-svg{ width: 100%; height: 100%; overflow: visible; }
+.gauge-bg{ fill: #0a0a0a; stroke: rgba(255,255,255,.08); stroke-width: 1; }
+.gauge-ring{ fill: none; stroke: rgba(255,255,255,.05); stroke-width: 2; }
+.gauge-arc{
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 14px rgba(255,224,128,.6));
+  transition: stroke-dashoffset 1s cubic-bezier(.7,0,.2,1);
+}
+.tick{ stroke: rgba(255,255,255,.30); stroke-width: 2; }
+.tick.major{ stroke: rgba(255,255,255,.65); stroke-width: 3; }
+
+/* Needle — small enough to never reach the outer emoji ring */
+.needle{
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 3px;
+  height: 27%;
+  background: linear-gradient(180deg, var(--yellow), #ffb800);
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotate(0deg);
+  border-radius: 4px;
+  box-shadow: 0 0 14px rgba(255,224,128,.75), 0 0 36px rgba(255,224,128,.28);
+  transition: transform 1s cubic-bezier(.7,0,.2,1);
+  z-index: 5;
+}
+.needle::before{
+  content: ""; position: absolute; top: -7px; left: -3.5px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-bottom: 10px solid var(--yellow);
+  filter: drop-shadow(0 0 5px rgba(255,224,128,.6));
+}
+.hub{
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow), #ffb800 60%, #5a4400 100%);
+  box-shadow: 0 0 18px rgba(255,224,128,.7), inset 0 -3px 6px rgba(0,0,0,.5);
+  z-index: 6;
+}
+.hub::after{
+  content: ""; position: absolute; inset: 8px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.7);
+}
+
+/* Side mini-gauges in the dial corners */
+.mini{
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(255,224,128,.85);
+  z-index: 3;
+}
+.mini .lbl{ color: rgba(255,255,255,.4); margin-bottom: 4px; }
+.mini.tl{ top: 26px; left: 30px; text-align: left; }
+.mini.tr{ top: 26px; right: 30px; text-align: right; }
+.mini.bl{ bottom: 26px; left: 30px; text-align: left; }
+.mini.br{ bottom: 26px; right: 30px; text-align: right; }
+
+/* ===== DISPLAY — INSIDE THE DIAL, above the needle so text never gets cut off ===== */
+.display{
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, calc(-50% + 13%));   /* sits below the hub, scales with dial */
+  width: 56%;
+  max-width: 400px;
+  text-align: center;
+  z-index: 10;                                    /* on TOP of needle (z:5) and hub (z:6) */
+  pointer-events: none;                           /* let mouse hit the dial behind, not the text */
+}
+.display .num{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--yellow);
+  margin-bottom: 12px;
+  text-shadow: 0 0 12px rgba(255,224,128,.45);
+}
+.dpl-row{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.display .ic{
+  font-size: 30px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.6));
+}
+.display h3{
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,.7);
+}
+.display p{
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255,255,255,.78);
+  margin: 0 auto;
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+
+/* Smooth fade-in when content swaps */
+.display > *, .display .dpl-row > *{
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.display.in > *, .display.in .dpl-row > *{
+  opacity: 1; transform: translateY(0);
+}
+.display.in > .num{ transition-delay: 0s; }
+.display.in .dpl-row > .ic{ transition-delay: .05s; }
+.display.in .dpl-row > h3{ transition-delay: .10s; }
+.display.in > p{ transition-delay: .18s; }
+
+/* Mode pills */
+.modes{
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+.mode{
+  padding: 10px 18px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  color: rgba(255,255,255,.7);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .35s ease;
+}
+.mode:hover{
+  background: rgba(255,224,128,.10);
+  border-color: rgba(255,224,128,.35);
+  color: #fff;
+}
+.mode.active{
+  background: rgba(255,224,128,.16);
+  border-color: var(--yellow);
+  color: var(--yellow);
+  box-shadow: 0 0 18px rgba(255,224,128,.30);
+}
+
+@media (max-width: 760px){
+  .dash{ width: min(560px, 95vw); height: min(560px, 95vw); }
+  .display h3{ font-size: 15px; }
+  .display p{ font-size: 12px; }
+  .display .ic{ font-size: 26px; }
+  .mini{ font-size: 9px; letter-spacing: 1.5px; }
+  .mini.tl{ top: 14px; left: 16px; }
+  .mini.tr{ top: 14px; right: 16px; }
+  .mini.bl{ bottom: 14px; left: 16px; }
+  .mini.br{ bottom: 14px; right: 16px; }
+}
+@media (max-width: 480px){
+  .display{ width: 64%; }
+  .display p{ font-size: 11.5px; }
+}
+
+/* ================= KEY FEATURES (3D Magnetic Tilt) ================= */
+.key-features{
+  position: relative;
+  padding: 40px 24px 160px;
+  display: flex;
+  justify-content: center;
+}
+.kf-inner{
+  max-width: 1200px;
+  width: 100%;
+  text-align: center;
+}
+
+.kf-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  text-align: left;
+  perspective: 1200px;
+  margin-top: 60px;
+}
+
+.kf-card{
+  position: relative;
+  padding: 36px 30px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #161616 0%, #0a0a0a 100%);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+  min-height: 260px;
+  transform-style: preserve-3d;
+  transition: transform .15s ease-out, box-shadow .35s ease, border-color .35s ease;
+  cursor: pointer;
+  will-change: transform;
+}
+.kf-card:hover{
+  border-color: rgba(255, 224, 128, 0.45);
+  box-shadow: 0 30px 70px rgba(0,0,0,0.70), 0 0 50px rgba(255, 224, 128, 0.18);
+}
+
+/* Soft sheen that follows the cursor on each card */
+.kf-card::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 224, 128, 0.16) 0%,
+    transparent 50%);
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+.kf-card:hover::before{ opacity: 1; }
+
+/* Yellow corner accent dot */
+.kf-card::after{
+  content: "";
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 12px rgba(255,224,128,0.55);
+  transform: translateZ(20px);
+  transition: width .3s ease, height .3s ease, box-shadow .3s ease;
+}
+.kf-card:hover::after{
+  width: 12px; height: 12px;
+  box-shadow: 0 0 18px rgba(255,224,128, 0.85);
+}
+
+.kf-card .ic{
+  font-size: 38px;
+  margin-bottom: 22px;
+  line-height: 1;
+  transform: translateZ(50px);
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.5));
+  position: relative;
+}
+.kf-card h3{
+  font-size: 17px; font-weight: 700; color: #fff;
+  margin-bottom: 12px; letter-spacing: -.1px;
+  transform: translateZ(28px);
+  text-shadow: 0 4px 10px rgba(0,0,0,0.6);
+  position: relative;
+}
+.kf-card p{
+  font-size: 13.5px; color: rgba(255,255,255,.66);
+  line-height: 1.65;
+  transform: translateZ(14px);
+  position: relative;
+}
+
+@media (max-width: 880px){
+  .kf-grid{ grid-template-columns: repeat(2, 1fr); gap: 16px; perspective: none; }
+  .kf-card{ min-height: 220px; padding: 28px 24px; }
+  .kf-card .ic, .kf-card h3, .kf-card p{ transform: none; }
+}
+@media (max-width: 540px){
+  .kf-grid{ grid-template-columns: 1fr; }
+}
+
+/* ================= FAQ ================= */
+.faq{
+  position: relative;
+  padding: 30px 24px 100px;        /* tighter vertical breathing */
+  display: flex;
+  justify-content: center;
+}
+.faq-inner{
+  max-width: 820px;
+  width: 100%;
+  text-align: center;
+}
+
+.faq-list{
+  margin: 14px 0 0;
+  text-align: left;
+}
+.faq-group + .faq-group{ margin-top: 14px; }
+.faq-group .group-title{ margin-top: 26px; font-size: clamp(16px, 1.5vw, 20px); }
+.faq-group:first-of-type .group-title{ margin-top: 30px; }
+
+.faq-item{
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  transition: border-color .35s ease;
+}
+.faq-item:first-child{
+  border-top: 1px solid rgba(255,255,255,0.10);
+}
+.faq-item.open{
+  border-bottom-color: rgba(255,224,128,0.30);
+}
+
+.faq-q{
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  padding: 22px 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.55);     /* the soft grey question colour */
+  letter-spacing: -.1px;
+  text-align: left;
+  transition: color .3s ease;
+}
+.faq-q:hover{ color: rgba(255,255,255,0.85); }
+.faq-item.open .faq-q{ color: #ffffff; }
+
+.faq-num{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--yellow);
+  flex-shrink: 0;
+  text-shadow: 0 0 10px rgba(255,224,128,0.4);
+  min-width: 26px;
+}
+
+.faq-q .text{ flex: 1; line-height: 1.4; }
+
+.faq-arrow{
+  width: 22px; height: 22px;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform .4s cubic-bezier(.4,0,.2,1);
+}
+.faq-arrow::before, .faq-arrow::after{
+  content: "";
+  position: absolute;
+  background: var(--yellow);
+  border-radius: 1px;
+  box-shadow: 0 0 6px rgba(255,224,128,0.45);
+}
+.faq-arrow::before{
+  top: 50%; left: 0; right: 0;
+  height: 2px; transform: translateY(-50%);
+}
+.faq-arrow::after{
+  left: 50%; top: 0; bottom: 0;
+  width: 2px; transform: translateX(-50%);
+  transition: transform .4s ease;
+}
+.faq-item.open .faq-arrow::after{ transform: translateX(-50%) scaleY(0); }
+
+.faq-a{
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .5s cubic-bezier(.4,0,.2,1);
+}
+.faq-a > div{
+  overflow: hidden;
+}
+.faq-item.open .faq-a{
+  grid-template-rows: 1fr;
+}
+.faq-a-inner{
+  padding: 0 6px 24px 54px;          /* aligned past the number column */
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #ffffff;                    /* answer in white */
+  font-weight: 400;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+}
+
+/* Ask-a-question CTA */
+.faq-ask{
+  margin: 50px auto 0;
+  padding: 30px 32px;
+  background: linear-gradient(155deg, rgba(22,22,22,0.65), rgba(8,8,8,0.65));
+  border: 1px solid rgba(255,224,128,0.25);
+  border-radius: 20px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,224,128,0.10);
+  max-width: 640px;
+}
+.faq-ask h4{
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  letter-spacing: -.2px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+.faq-ask p{
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.6;
+  margin-bottom: 22px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.faq-ask-btn{
+  display: inline-block;
+  padding: 12px 28px;
+  background: var(--yellow);
+  color: #1a1a1a;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--yellow);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .3s ease;
+  box-shadow: 0 8px 20px rgba(255,224,128,0.30);
+}
+.faq-ask-btn:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(255,224,128,0.45);
+}
+
+.faq-form{
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .5s cubic-bezier(.4,0,.2,1);
+}
+.faq-form > div{ overflow: hidden; }
+.faq-ask.expanded .faq-form{ grid-template-rows: 1fr; }
+.faq-ask.expanded .faq-ask-btn{ display: none; }
+.faq-form-inner{
+  padding-top: 6px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq-form-inner input,
+.faq-form-inner textarea{
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+  transition: border-color .3s ease, background .3s ease;
+}
+.faq-form-inner input::placeholder,
+.faq-form-inner textarea::placeholder{ color: rgba(255,255,255,0.40); }
+.faq-form-inner input:focus,
+.faq-form-inner textarea:focus{
+  outline: none;
+  border-color: rgba(255,224,128,0.55);
+  background: rgba(255,224,128,0.04);
+}
+.faq-form-inner textarea{ min-height: 90px; }
+.faq-form-actions{
+  display: flex; gap: 10px; justify-content: center;
+  margin-top: 6px;
+}
+.faq-submit{
+  padding: 11px 26px;
+  background: var(--yellow);
+  color: #1a1a1a;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  border-radius: 999px;
+  border: 1px solid var(--yellow);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .3s ease;
+}
+.faq-submit:hover{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(255,224,128,0.40); }
+.faq-cancel{
+  padding: 11px 22px;
+  background: transparent;
+  color: rgba(255,255,255,0.65);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .3s ease;
+}
+.faq-cancel:hover{ border-color: rgba(255,255,255,0.45); color: #fff; }
+.faq-thanks{
+  display: none;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--yellow);
+  text-shadow: 0 0 10px rgba(255,224,128,0.4);
+}
+.faq-ask.sent .faq-form{ display: none; }
+.faq-ask.sent .faq-thanks{ display: block; }
+
+@media (max-width: 600px){
+  .faq-q{ font-size: 14.5px; gap: 14px; padding: 18px 4px; }
+  .faq-a-inner{ padding-left: 42px; font-size: 13.5px; }
+  .faq-ask{ padding: 24px 20px; }
+}
+
+@media (max-width: 640px){
+  .navbar{ padding: 14px 18px; }
+  .nav-actions{ gap: 8px; }
+  .btn{ padding: 7px 12px; font-size: 12px; letter-spacing: .5px; }
+  /* logo leaves the centre and docks to the left corner so it never merges with the buttons */
+  .nav-logo{ position: static; transform: none; font-size: 18px; letter-spacing: 3px; }
+  .about{ padding: 90px 18px 110px; }
+  .about-quote{ letter-spacing: 0; }
+  .stands-out{ padding: 20px 18px 110px; }
+  .offer{ padding: 20px 18px 110px; }
+  .key-features{ padding: 20px 18px 110px; }
+  .faq{ padding: 20px 18px 110px; }
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="brand" id="brand" aria-label="BLAAZO">
+    <span class="letter y" data-i="0">B</span>
+    <span class="letter y" data-i="1">L</span>
+    <span class="letter y" data-i="2">A</span>
+    <span class="letter w" data-i="3">A</span>
+    <span class="letter w" data-i="4">Z</span>
+    <span class="letter w" data-i="5">O</span>
+  </div>
+  <div class="progress" id="progress">
+    <div class="fill" id="fill"></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <span class="y" >B</span><span class="y">L</span><span class="y">A</span><span class="w">A</span><span class="w">Z</span><span class="w">O</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn" onclick="location.href='/general/login.html'">Login</button>
+    <button class="btn" onclick="location.href='/general/login.html#signup'">Sign Up</button>
+  
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="main">
+  <div class="hero">
+    <h1 class="welcome" id="welcome" aria-label="Same Direction Better Together">
+      <span class="ch w">S</span><span class="ch w">a</span><span class="ch w">m</span><span class="ch w">e</span><span class="ch sp">&nbsp;</span><span class="ch w">D</span><span class="ch w">i</span><span class="ch w">r</span><span class="ch w">e</span><span class="ch w">c</span><span class="ch w">t</span><span class="ch w">i</span><span class="ch w">o</span><span class="ch w">n</span><br><span class="ch w">B</span><span class="ch w">e</span><span class="ch w">t</span><span class="ch w">t</span><span class="ch w">e</span><span class="ch w">r</span><span class="ch sp">&nbsp;</span><span class="ch w">T</span><span class="ch w">o</span><span class="ch w">g</span><span class="ch w">e</span><span class="ch w">t</span><span class="ch w">h</span><span class="ch w">e</span><span class="ch w">r</span>
+    </h1>
+    <p class="tagline" id="tagline">Welcome to <span class="y">Blaazo</span></p>
+    <a class="ride-btn" id="rideBtn" href="/general/login.html">
+      <span class="ride-txt">Let&rsquo;s Ride</span>
+      <span class="ride-arrow">&rarr;</span>
+    </a>
+  </div>
+</main>
+
+<!-- ABOUT US -->
+<section class="about" id="about">
+  <div class="about-inner glass">
+    <h2 class="about-label reveal">About Us</h2>
+    <p class="about-quote reveal d1">
+      Turn Every Journey Into <span class="y">Shared Value</span>.
+    </p>
+    <p class="about-sub reveal d2">
+      Travel smarter without spending more. List your ride or book one instantly&mdash;safe, reliable, and designed for real everyday travel.
+    </p>
+    <p class="about-support reveal d3">
+      Whether you're heading across the city or between destinations, connect with people already going your way and make every ride more efficient.
+    </p>
+    <p class="about-micro reveal d4">
+      No stress. No unnecessary costs. Just better travel.
+    </p>
+  </div>
+</section>
+
+<!-- WHY OUR WEBSITE STANDS OUT -->
+<section class="stands-out" id="stands-out">
+  <div class="stands-inner glass">
+    <h2 class="about-label reveal">Why Our Website Stands Out</h2>
+    <p class="about-quote reveal d1">
+      Not Just Another Ride Platform &mdash; <span class="y">A Smarter Way to Travel</span>.
+    </p>
+    <p class="about-sub reveal d2">
+      Built for both sides of the ride. Drivers save on fuel and earn on every commute; passengers get safer, comfier, and more affordable travel than any cab line can offer.
+    </p>
+
+    <!-- ===== FOR DRIVERS ===== -->
+    <h3 class="group-title reveal">For <span class="y">Drivers</span></h3>
+
+    <div class="cards-row">
+
+      <div class="card reveal d1">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Cut Your Fuel Bill</h3>
+            <p>Split fuel fairly with riders heading your way. Every empty seat you fill is real money back in your pocket at the end of the trip.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+      <div class="card reveal d2">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Earn On Every Commute</h3>
+            <p>Part-time income for daily up-down travelers and inter-city jobbers. Turn the drive you were already making into a steady side earning.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+      <div class="card reveal d3">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>No Detour Driving</h3>
+            <p>We only match you with passengers on your exact route. Zero wasted kilometers, no out-of-the-way pickups, just your normal drive paid for.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+      <div class="card reveal d4">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Verified Rider Pool</h3>
+            <p>Every passenger is identity-checked and rated by real drivers. You choose who sits in your car &mdash; always.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== FOR PASSENGERS ===== -->
+    <h3 class="group-title reveal">For <span class="y">Passengers</span></h3>
+
+    <div class="cards-row">
+
+      <div class="card reveal d1">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Safety First, Always</h3>
+            <p>Verified drivers, live trip tracking, and a one-tap SOS. Share your ride in real time with anyone you trust &mdash; every kilometer, every time.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+      <div class="card reveal d2">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Genuinely Comfy Rides</h3>
+            <p>Real cars, real seats, no crammed shuttle vibes. Set your preferences &mdash; quiet, music, AC &mdash; and travel the way you actually want to.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+      <div class="card reveal d3">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Pay Way Less Than Cabs</h3>
+            <p>Fuel costs split four ways, zero surge, zero commission games. Cross cities for a fraction of what rideshare apps charge you today.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+      <div class="card reveal d4">
+        <div class="content">
+          <div>
+            <div class="dot"></div>
+            <h3>Direct & On-Time</h3>
+            <p>No endless detours or surprise stops. Your driver is already going where you are, so you arrive when you planned to &mdash; not hours later.</p>
+          </div>
+          <div class="foot"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="about-micro reveal d4">
+      One platform. Two sides. A smarter ride for everyone.
+    </p>
+  </div>
+</section>
+
+<!-- WHAT WE OFFER -->
+<section class="offer" id="offer">
+  <div class="offer-inner glass">
+    <h2 class="about-label reveal">🎯 What We Offer</h2>
+    <p class="about-quote reveal d1">
+      Six things that <span class="y">change</span> how you travel.
+    </p>
+    <p class="about-sub reveal d2">
+      Six features. One dashboard. The needle sweeps across each one &mdash; or click a mode to read at your own pace.
+    </p>
+
+    <div class="dash reveal d2" id="dash">
+
+      <!-- viewBox 600×600, dial center (300,300):
+           gauge-bg outer edge ............ r=240   ← visible dial circle
+           decorative inner ring .......... r=170
+           yellow progress arc ............ r=210   (well inside dial)
+           tick marks ..................... r=180→r=200
+           emoji ring (OUTSIDE dial) ...... r=275   (35 units past dial edge)
+           arc length for 240° at r=210 ... 880 -->
+      <svg class="gauge-svg" viewBox="0 0 600 600">
+        <circle class="gauge-bg"   cx="300" cy="300" r="240" />
+        <circle class="gauge-ring" cx="300" cy="300" r="218" />
+        <circle class="gauge-ring" cx="300" cy="300" r="170" />
+
+        <!-- ticks injected by JS -->
+        <g id="ticks"></g>
+
+        <!-- yellow progress arc — endpoints sit exactly on the r=210 circle at -120° / +120° -->
+        <path id="gaugeArc" class="gauge-arc"
+              d="M 118.13,405 A 210,210 0 1 1 481.87,405"
+              stroke-dasharray="880"
+              stroke-dashoffset="880" />
+
+        <!-- 6 emoji icons placed OUTSIDE the dial, on the r=275 ring -->
+        <g id="tickLabels"></g>
+      </svg>
+
+      <div class="needle" id="needle"></div>
+      <div class="hub"></div>
+
+      <!-- Display content INSIDE the dial, below the hub -->
+      <div class="display" id="display">
+        <div class="num">— SELECT MODE —</div>
+        <div class="dpl-row">
+          <div class="ic">⚙️</div>
+          <h3>Choose a feature</h3>
+        </div>
+        <p>Click any mode below or watch the needle sweep through the six things that make Blaazo different.</p>
+      </div>
+
+      <div class="mini tl"><div class="lbl">FUEL</div>98%</div>
+      <div class="mini tr"><div class="lbl">MODE</div><span id="modeLbl">STANDBY</span></div>
+      <div class="mini bl"><div class="lbl">RPM</div><span id="rpm">0</span></div>
+      <div class="mini br"><div class="lbl">TEMP</div>72°</div>
+    </div>
+
+    <div class="modes" id="modes"></div>
+  </div>
+</section>
+
+<!-- KEY FEATURES -->
+<section class="key-features" id="key-features">
+  <div class="kf-inner glass">
+    <h2 class="about-label reveal">🚀 Key Features</h2>
+    <p class="about-quote reveal d1">
+      Built for <span class="y">real travel</span>, not just rides.
+    </p>
+    <p class="about-sub reveal d2">
+      Hover any card &mdash; it tilts toward your cursor in 3D, with the icon and title floating at different depths. Six features that handle everything from booking to billing.
+    </p>
+
+    <div class="kf-grid" id="kfGrid">
+
+      <div class="kf-card reveal d1">
+        <div class="ic">🧭</div>
+        <h3>Smart Ride Matching</h3>
+        <p>Our intelligent algorithm pairs you with drivers heading exactly where you are. No detours, no compromise &mdash; every match is route-perfect, time-aligned, and optimised before you even tap "book."</p>
+      </div>
+
+      <div class="kf-card reveal d2">
+        <div class="ic">📅</div>
+        <h3>Advance Scheduling</h3>
+        <p>Plan rides hours, days, or even weeks ahead and skip last-minute stress. Perfect for daily commutes, airport runs, and inter-city trips you can't afford to gamble on.</p>
+      </div>
+
+      <div class="kf-card reveal d3">
+        <div class="ic">💬</div>
+        <h3>In-App Communication</h3>
+        <p>Chat with your driver or rider in real time before the trip starts. Confirm pickup spots, share live updates, and travel with full clarity from the moment you book.</p>
+      </div>
+
+      <div class="kf-card reveal d1">
+        <div class="ic">📊</div>
+        <h3>Transparent Pricing</h3>
+        <p>See the exact fare upfront with a clean breakdown of fuel split and tolls. No surge, no hidden commission, no surprise charges &mdash; what you see is exactly what you pay.</p>
+      </div>
+
+      <div class="kf-card reveal d2">
+        <div class="ic">⭐</div>
+        <h3>Rating &amp; Reviews</h3>
+        <p>Every user has a verified profile with public ratings, trip history, and real reviews. Pick rides with confidence, knowing exactly who you're sharing the road with.</p>
+      </div>
+
+      <div class="kf-card reveal d3">
+        <div class="ic">🔔</div>
+        <h3>Instant Notifications</h3>
+        <p>Real-time alerts for every step: booking confirmed, driver on the way, route changes, payment receipts. You're informed before, during, and after &mdash; never in the dark.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="faq-inner glass">
+    <h2 class="about-label reveal">Frequently Asked Questions ❓</h2>
+    <p class="about-quote reveal d1">
+      Got <span class="y">questions?</span> We've got answers.
+    </p>
+    <p class="about-sub reveal d2">
+      Tap any question to reveal the answer. Still curious about something? Drop us a note at the bottom and we'll get back within a day.
+    </p>
+
+    <!-- ====== FOR DRIVERS ====== -->
+    <div class="faq-group reveal d2">
+      <h3 class="group-title">For <span class="y">Drivers</span></h3>
+
+      <div class="faq-list">
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">01</span>
+            <span class="text">How does this platform work for drivers?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            You list your ride by adding the route, departure time, available seats, and a fair price. Riders heading your way send requests, you accept the ones you like, and once confirmed you connect directly to sort out pickup. We never insert ourselves into the conversation &mdash; the trip is between you and your riders.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">02</span>
+            <span class="text">How do I set the ride price?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            You have full control. Set a price that feels fair for your route and distance &mdash; most drivers charge just enough to cover fuel and tolls split between riders. Blaazo never adds commission, surge, or hidden fees on top of what you set.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">03</span>
+            <span class="text">How much can I actually earn driving on Blaazo?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Earnings depend entirely on your route and how often you drive. Daily commuters typically recover all their fuel costs and a bit more on top; long-distance and inter-city drivers pocket a meaningful side income on every trip &mdash; without changing the journey they were already making.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">04</span>
+            <span class="text">Do I need a commercial vehicle or special license?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            No &mdash; Blaazo is built for everyday personal vehicles and regular drivers. As long as your driving licence and vehicle registration are valid and verifiable, you're good to go. Cost-sharing rides are not commercial transport, so no special permits are required.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">05</span>
+            <span class="text">What happens if a passenger cancels last minute?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            You're notified instantly, and the seat reopens automatically for other riders going your way. We track repeat last-minute cancellers and flag them in our system &mdash; their public rating reflects it &mdash; so the community stays reliable for everyone.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">06</span>
+            <span class="text">How and when do I get paid?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Riders pay the agreed amount through the app at booking time. Funds settle to your linked account within 24 hours of trip completion &mdash; fully transparent, no waiting on weekly cycles, no opaque deductions. What you set is what you receive.
+          </div></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ====== FOR PASSENGERS ====== -->
+    <div class="faq-group reveal d2">
+      <h3 class="group-title">For <span class="y">Passengers</span></h3>
+
+      <div class="faq-list">
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">01</span>
+            <span class="text">How do I book a ride?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Search by your route and travel time, browse available rides going your way, pick a seat, and confirm. You're matched only with verified drivers heading to your exact destination &mdash; no detours, no shared-shuttle delays, no surprise pickups.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">02</span>
+            <span class="text">Is it safe to travel with someone I don't know?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Absolutely. Every driver and passenger is identity-verified before they can post or book. You'll see public ratings, full trip history, and authentic reviews on every profile, plus live trip tracking, share-trip-with-friend, and a one-tap SOS while on the road.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">03</span>
+            <span class="text">Can I book rides in advance?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Yes &mdash; schedule rides hours, days, or even weeks ahead. It's perfect for daily office commutes, airport runs, and inter-city trips you want locked in early. You'll get a confirmation right away and a reminder before pickup.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">04</span>
+            <span class="text">What if the driver cancels or doesn't show up?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            You're refunded instantly and we help you find an alternative ride heading your way. Drivers with poor reliability are clearly surfaced through their rating, and habitual no-shows are limited from the platform. Reliability is the whole point.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">05</span>
+            <span class="text">Is it only for long-distance travel?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Not at all. Blaazo works just as well for short city hops as for long inter-city journeys. Whether you're going 5 km across town or 500 km between cities, there's always a match heading your way at a fair price.
+          </div></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button">
+            <span class="faq-num">06</span>
+            <span class="text">Can I bring luggage with me?</span>
+            <span class="faq-arrow"></span>
+          </button>
+          <div class="faq-a"><div><div class="faq-a-inner">
+            Yes &mdash; every ride listing shows the available luggage space upfront (small bag, suitcase, or large load). For unusually big trips, message the driver before booking to confirm; both sides see the details before anyone commits.
+          </div></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="faq-ask reveal d3" id="faqAsk">
+      <h4>Still have a question?</h4>
+      <p>Can't find what you're looking for? Send it our way and we'll get back to you within a day.</p>
+      <button class="faq-ask-btn" id="faqAskBtn" type="button">Ask a Question</button>
+
+      <div class="faq-form">
+        <div>
+          <div class="faq-form-inner">
+            <input type="text" id="faqName" placeholder="Your name" />
+            <input type="email" id="faqEmail" placeholder="Email (so we can reply)" />
+            <textarea id="faqMessage" placeholder="What would you like to know?"></textarea>
+            <div class="faq-form-actions">
+              <button class="faq-cancel" id="faqCancel" type="button">Cancel</button>
+              <button class="faq-submit"  id="faqSubmit" type="button">Send Question</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-thanks">✓  Thanks! We'll get back to you within a day.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const letters = document.querySelectorAll('#brand .letter');
+  const fill    = document.getElementById('fill');
+  const loader  = document.getElementById('loader');
+  const brand   = document.getElementById('brand');
+  const navbar  = document.getElementById('navbar');
+  const main    = document.getElementById('main');
+
+  const total      = letters.length;     // 6
+  const stepDelay  = 500;   // ms between each letter  ← biggest impact
+  const startDelay = 500;   // ms before first letter
+  const holdAfter  = 300;   // ms to hold completed word before fly-out
+  const flyDuration= 900;                // matches CSS transition
+
+  // Reveal letters one by one + grow progress bar
+  letters.forEach((el, i) => {
+    setTimeout(() => {
+      el.classList.add('in');
+      const pct = ((i + 1) / total) * 100;
+      fill.style.width = pct + '%';
+    }, startDelay + i * stepDelay);
+  });
+
+  const finishedAt = startDelay + total * stepDelay;
+
+  // After full word + brief hold, fly the word up & fade loader
+  setTimeout(() => {
+    // Hide the progress bar smoothly
+    const prog = document.getElementById('progress');
+    prog.style.transition = 'opacity .35s ease, transform .35s ease';
+    prog.style.opacity = '0';
+    prog.style.transform = 'translateY(-6px)';
+
+    // Fly the brand word up toward the navbar logo position
+    brand.classList.add('flyout');
+    brand.style.transform = 'translateY(-42vh) scale(0.32)';
+    brand.style.letterSpacing = '4px';
+    brand.style.opacity = '0';
+
+    // Reveal navbar at the same moment
+    navbar.classList.add('show');
+  }, finishedAt + holdAfter);
+
+  // After fly-out, hide loader & reveal main
+  setTimeout(() => {
+    loader.classList.add('hide');
+    main.classList.add('show');
+    document.body.classList.remove('locked');
+  }, finishedAt + holdAfter + flyDuration - 100);
+})();
+
+/* ======= WELCOME TYPEWRITER + TAGLINE REVEAL ======= */
+(function(){
+  const welcomeEl = document.getElementById('welcome');
+  const tagline   = document.getElementById('tagline');
+  const mainEl    = document.getElementById('main');
+  if(!welcomeEl || !tagline || !mainEl) return;
+
+  const chars   = Array.from(welcomeEl.querySelectorAll('.ch'));
+  const STEP_MS = 180;   // gap between letters
+  const TAIL_MS = 480;  // time for last letter's flip to finish
+
+  function run(){
+    // Type "Welcome to Blaazo" letter-by-letter
+    chars.forEach(function(el, i){
+      setTimeout(function(){ el.classList.add('in'); }, i * STEP_MS);
+    });
+    // Reveal the whole tagline as one block right after the last letter lands
+    const lastLetterAt = (chars.length - 1) * STEP_MS;
+    setTimeout(function(){ tagline.classList.add('show'); }, lastLetterAt + TAIL_MS);
+    // "Let's Ride" button glides in shortly after the tagline
+    const rideBtn = document.getElementById('rideBtn');
+    if(rideBtn){ setTimeout(function(){ rideBtn.classList.add('show'); }, lastLetterAt + TAIL_MS + 350); }
+  }
+
+  function arm(){
+    if(mainEl.classList.contains('show')){ run(); return true; }
+    return false;
+  }
+  if(!arm()){
+    const obs = new MutationObserver(function(){ if(arm()) obs.disconnect(); });
+    obs.observe(mainEl, {attributes: true, attributeFilter: ['class']});
+  }
+})();
+
+/* ============ SCROLL REVEAL (About section etc.) ============ */
+(function(){
+  const items = document.querySelectorAll('.reveal');
+  if(!items.length) return;
+
+  if(!('IntersectionObserver' in window)){
+    items.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+
+  items.forEach(function(el){ io.observe(el); });
+})();
+
+/* ============ DASHBOARD / SPEEDOMETER ============ */
+(function(){
+  const FEATURES = [
+    {
+      num: '01 / 06', ic: '🚗', lbl: 'SHARING',
+      title: 'Ride Sharing Made Simple',
+      desc: 'Post your ride in seconds and start receiving requests instantly. Set your route, your time, and how many seats you have free — riders going your way book directly with no middlemen, no commissions, and no waiting games.'
+    },
+    {
+      num: '02 / 06', ic: '💰', lbl: 'COST',
+      title: 'Cost-Smart Travel',
+      desc: 'Split fuel and travel expenses fairly with people heading the same way. Whether it is a daily commute or an inter-city trip, sharing the road means everyone pays less and no car ever drives empty.'
+    },
+    {
+      num: '03 / 06', ic: '⚡', lbl: 'QUICK',
+      title: 'Quick Ride Booking',
+      desc: 'Find available rides instantly with zero confusion. Search a route, pick a seat, you are done — no endless menus, no surge pricing surprises, no hidden fees in the final bill.'
+    },
+    {
+      num: '04 / 06', ic: '📍', lbl: 'ROUTES',
+      title: 'Flexible Routes',
+      desc: 'Short hops across the city or long inter-city journeys — Blaazo handles both seamlessly. We match you only with drivers already going exactly where you are, so no detours and no wasted time.'
+    },
+    {
+      num: '05 / 06', ic: '🔒', lbl: 'TRUST',
+      title: 'Trusted Connections',
+      desc: 'Every driver and passenger is identity-verified, with public ratings and full trip history visible upfront. You always know who you are travelling with, and a one-tap SOS keeps your trip safe end to end.'
+    },
+    {
+      num: '06 / 06', ic: '⏱️', lbl: 'TIME',
+      title: 'Save Time Daily',
+      desc: 'Skip long cab waits and unnecessary delays. Your driver is already heading your way at exactly the time you need — so you arrive when you planned, not whenever an app decides to dispatch you.'
+    }
+  ];
+
+  const dash       = document.getElementById('dash');
+  if(!dash) return;
+  const ticksG     = document.getElementById('ticks');
+  const labelsG    = document.getElementById('tickLabels');
+  const needle     = document.getElementById('needle');
+  const arc        = document.getElementById('gaugeArc');
+  const display    = document.getElementById('display');
+  const modesEl    = document.getElementById('modes');
+  const modeLbl    = document.getElementById('modeLbl');
+  const rpmEl      = document.getElementById('rpm');
+
+  const SWEEP_START = -120;   // first tick angle (deg, 0 = up)
+  const SWEEP_END   =  120;   // last tick
+  const SPAN        = SWEEP_END - SWEEP_START;
+  const cx = 300, cy = 300;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Tick marks — sit between r=180 (inner) and r=200 (outer) on the dial face
+  for(let i = 0; i < 25; i++){
+    const t = i / 24;
+    const angle = (SWEEP_START + t * SPAN) * Math.PI / 180 - Math.PI / 2;
+    const r1 = 200, r2 = (i % 4 === 0) ? 180 : 192;
+    const x1 = cx + Math.cos(angle) * r1, y1 = cy + Math.sin(angle) * r1;
+    const x2 = cx + Math.cos(angle) * r2, y2 = cy + Math.sin(angle) * r2;
+    const tk = document.createElementNS(NS, 'line');
+    tk.setAttribute('class', i % 4 === 0 ? 'tick major' : 'tick');
+    tk.setAttribute('x1', x1); tk.setAttribute('y1', y1);
+    tk.setAttribute('x2', x2); tk.setAttribute('y2', y2);
+    ticksG.appendChild(tk);
+  }
+
+  // Feature emojis OUTSIDE the dial — placed on the r=275 ring (gauge edge is r=240)
+  FEATURES.forEach(function(f, i){
+    const t = (i + 0.5) / FEATURES.length;
+    const angle = (SWEEP_START + t * SPAN) * Math.PI / 180 - Math.PI / 2;
+    const r = 275;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    const txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('x', x); txt.setAttribute('y', y);
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('dominant-baseline', 'middle');
+    txt.setAttribute('font-size', '26');
+    txt.textContent = f.ic;
+    labelsG.appendChild(txt);
+  });
+
+  // Mode pills
+  FEATURES.forEach(function(f, i){
+    const b = document.createElement('button');
+    b.className = 'mode';
+    b.textContent = f.lbl;
+    b.addEventListener('click', function(){ select(i); userInteract(); });
+    modesEl.appendChild(b);
+  });
+
+  // Arc length for 240° at r=210 = 210 * (240π/180) ≈ 880
+  const ARC_LEN = 880;
+
+  function select(i){
+    const f = FEATURES[i];
+    const t = (i + 0.5) / FEATURES.length;
+    const angle = SWEEP_START + t * SPAN;
+    needle.style.transform = 'translate(-50%, -100%) rotate(' + angle + 'deg)';
+    arc.style.strokeDashoffset = (ARC_LEN - t * ARC_LEN);
+
+    display.classList.remove('in');
+    setTimeout(function(){
+      display.querySelector('.num').textContent  = f.num;
+      display.querySelector('.ic').textContent   = f.ic;
+      display.querySelector('h3').textContent    = f.title;
+      display.querySelector('p').textContent     = f.desc;
+      display.classList.add('in');
+    }, 120);
+
+    modeLbl.textContent = f.lbl;
+    rpmEl.textContent   = (1500 + i * 800).toLocaleString();
+
+    document.querySelectorAll('.mode').forEach(function(b, k){
+      b.classList.toggle('active', k === i);
+    });
+  }
+
+  // Auto-cycle every 7s — long enough to read 30-40 word descriptions
+  let auto = 0;
+  let autoTimer = null;
+
+  function tick(){ select(auto); auto = (auto + 1) % FEATURES.length; }
+
+  function startAuto(){
+    if(autoTimer) return;
+    tick();
+    autoTimer = setInterval(tick, 7000);
+  }
+  function userInteract(){
+    if(autoTimer){ clearInterval(autoTimer); autoTimer = null; }
+  }
+
+  // Kick off auto-cycle once dashboard scrolls into view
+  if('IntersectionObserver' in window){
+    const dashObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          startAuto();
+          dashObs.disconnect();
+        }
+      });
+    }, { threshold: 0.35 });
+    dashObs.observe(dash);
+  } else {
+    startAuto();
+  }
+})();
+
+/* ============ FAQ — accordion + ask-a-question form ============ */
+(function(){
+  // Each .faq-list is its own accordion — opening a Drivers question won't
+  // close an open Passengers question (and vice-versa).
+  document.querySelectorAll('.faq-list').forEach(function(list){
+    const items = list.querySelectorAll('.faq-item');
+    items.forEach(function(item){
+      const btn = item.querySelector('.faq-q');
+      btn.addEventListener('click', function(){
+        const wasOpen = item.classList.contains('open');
+        items.forEach(function(o){ o.classList.remove('open'); });
+        if(!wasOpen) item.classList.add('open');
+      });
+    });
+  });
+
+  // Ask-a-question CTA
+  const ask    = document.getElementById('faqAsk');
+  const btn    = document.getElementById('faqAskBtn');
+  const cancel = document.getElementById('faqCancel');
+  const submit = document.getElementById('faqSubmit');
+  const nameI  = document.getElementById('faqName');
+  const emailI = document.getElementById('faqEmail');
+  const msgI   = document.getElementById('faqMessage');
+  if(!btn || !ask) return;
+
+  btn.addEventListener('click', function(){ ask.classList.add('expanded'); });
+  cancel.addEventListener('click', function(){ ask.classList.remove('expanded'); });
+
+  submit.addEventListener('click', function(){
+    if(!msgI.value.trim()){
+      msgI.focus();
+      msgI.style.borderColor = 'rgba(255,80,80,0.6)';
+      setTimeout(function(){ msgI.style.borderColor = ''; }, 1400);
+      return;
+    }
+    // No backend wired up — just simulate a successful send for the demo.
+    ask.classList.add('sent');
+    nameI.value = ''; emailI.value = ''; msgI.value = '';
+  });
+})();
+
+/* ============ KEY FEATURES — 3D MAGNETIC TILT ============ */
+(function(){
+  const cards = document.querySelectorAll('.kf-card');
+  if(!cards.length) return;
+
+  // Skip the 3D math on touch / small screens — let CSS handle the static grid
+  if(window.matchMedia('(hover: none), (max-width: 880px)').matches) return;
+
+  const MAX_TILT = 11;     // degrees of tilt at the card edge
+
+  cards.forEach(function(card){
+    card.addEventListener('pointermove', function(e){
+      const r  = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;     // 0 → 1 across width
+      const py = (e.clientY - r.top)  / r.height;    // 0 → 1 across height
+      const rx = (0.5 - py) * MAX_TILT * 2;          // tilt toward cursor on X
+      const ry = (px - 0.5) * MAX_TILT * 2;          // tilt toward cursor on Y
+      card.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+      card.style.setProperty('--mx', (px * 100) + '%');
+      card.style.setProperty('--my', (py * 100) + '%');
+    });
+    card.addEventListener('pointerleave', function(){
+      card.style.transform = '';
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

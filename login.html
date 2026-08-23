@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg: #000000;
+  --yellow: #ffe680;
+  --yellow-glow: #ffd95c;
+  --white: #ffffff;
+  --muted: rgba(255,255,255,0.55);
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+html, body{
+  background:
+    radial-gradient(ellipse 65% 55% at 12% 5%,  rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 35%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 95%, rgba(255,255,255,0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 75%),
+    #000;
+  background-attachment: fixed;
+  background-color: #000;
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ====== Floating ambient orbs ====== */
+.orb{
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .5;
+  z-index: 0;
+  pointer-events: none;
+}
+.orb.a{ width: 380px; height: 380px; background: radial-gradient(circle, rgba(255,224,128,.22), transparent 70%); top: -80px; left: -60px; animation: drift1 16s ease-in-out infinite; }
+.orb.b{ width: 320px; height: 320px; background: radial-gradient(circle, rgba(255,255,255,.10), transparent 70%); bottom: -90px; right: -70px; animation: drift2 20s ease-in-out infinite; }
+@keyframes drift1{ 0%,100%{ transform: translate(0,0); } 50%{ transform: translate(40px, 50px); } }
+@keyframes drift2{ 0%,100%{ transform: translate(0,0); } 50%{ transform: translate(-50px, -40px); } }
+
+/* ====== Page layout ====== */
+.page{
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+/* ====== Back link ====== */
+.back{
+  position: fixed;
+  top: 26px; left: 30px;
+  z-index: 5;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,.6);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.03);
+  transition: all .3s ease;
+}
+.back:hover{ color:#fff; border-color: rgba(255,255,255,.3); transform: translateX(-3px); }
+
+/* ====== Glass card ====== */
+.auth-card{
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 38px 38px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(28px) scale(.97);
+  animation: cardIn .9s cubic-bezier(.2,.8,.2,1) .1s forwards;
+}
+@keyframes cardIn{ to{ opacity:1; transform: translateY(0) scale(1); } }
+
+/* specular highlights */
+.auth-card::before{
+  content:""; position:absolute; top:-40%; left:-30%;
+  width: 80%; height: 80%;
+  background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 60%);
+  pointer-events:none;
+}
+.auth-card::after{
+  content:""; position:absolute; bottom:-35%; right:-25%;
+  width: 70%; height: 70%;
+  background: radial-gradient(circle, rgba(255,224,128,0.12), transparent 60%);
+  pointer-events:none;
+}
+
+/* ====== Logo ====== */
+.logo{
+  text-align: center;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  margin-bottom: 6px;
+  animation: logoGlow 3.5s ease-in-out infinite;
+}
+.logo .y{ color: var(--yellow); text-shadow: 0 0 14px rgba(255,224,128,0.4), 0 2px 6px rgba(0,0,0,0.7); }
+.logo .w{ color: var(--white); text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
+@keyframes logoGlow{ 0%,100%{ filter: drop-shadow(0 0 0 rgba(255,224,128,0)); } 50%{ filter: drop-shadow(0 0 10px rgba(255,224,128,.25)); } }
+
+.tagline{
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: .3px;
+  margin-bottom: 26px;
+}
+
+/* ====== Tabs ====== */
+.tabs{
+  position: relative;
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  padding: 5px;
+  margin-bottom: 24px;
+}
+.tab-btn{
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.55);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  padding: 10px 0;
+  cursor: pointer;
+  transition: color .35s ease;
+}
+.tab-btn.active{ color: #000; }
+.tab-indicator{
+  position: absolute;
+  z-index: 1;
+  top: 5px; left: 5px;
+  width: calc(50% - 5px);
+  height: calc(100% - 10px);
+  background: linear-gradient(180deg, #fff, #f0f0f0);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.4);
+  transition: transform .4s cubic-bezier(.6,0,.2,1);
+}
+.tabs.signup .tab-indicator{ transform: translateX(100%); }
+
+/* ====== Google button ====== */
+.google-btn{
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px;
+  border-radius: 13px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 14px; font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .3s ease;
+}
+.google-btn:hover{ transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,255,255,.18); }
+.google-btn:active{ transform: translateY(0); }
+.google-btn svg{ width: 19px; height: 19px; }
+
+/* ====== Divider ====== */
+.divider{
+  display: flex; align-items: center; gap: 14px;
+  margin: 22px 0;
+  color: rgba(255,255,255,.35);
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+}
+.divider::before, .divider::after{
+  content:""; flex:1; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+}
+
+/* ====== Forms ====== */
+.form{ display: none; }
+.form.active{ display: block; animation: formIn .5s ease; }
+@keyframes formIn{ from{ opacity:0; transform: translateY(10px); } to{ opacity:1; transform: translateY(0); } }
+
+/* Role selector */
+.role-label{ font-size: 12px; color: var(--muted); margin-bottom: 9px; letter-spacing: .3px; }
+.role-switch{
+  position: relative;
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 13px;
+  padding: 5px;
+  margin-bottom: 18px;
+}
+.role-opt{
+  flex: 1; z-index: 2;
+  text-align: center;
+  padding: 11px 0;
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,.55);
+  cursor: pointer;
+  transition: color .35s ease;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.role-opt.active{ color: var(--yellow); }
+.role-pill{
+  position: absolute; z-index: 1;
+  top: 5px; left: 5px;
+  width: calc(50% - 5px); height: calc(100% - 10px);
+  background: rgba(255,224,128,0.12);
+  border: 1px solid rgba(255,224,128,.4);
+  border-radius: 10px;
+  box-shadow: 0 0 18px rgba(255,224,128,.2);
+  transition: transform .4s cubic-bezier(.6,0,.2,1);
+}
+.role-switch.driver .role-pill{ transform: translateX(100%); }
+
+/* Floating-label fields */
+.field{ position: relative; margin-bottom: 16px; }
+.field input{
+  width: 100%;
+  padding: 17px 16px 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 13px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .3s ease, box-shadow .3s ease, background .3s ease;
+}
+.field input:focus{
+  border-color: rgba(255,224,128,.55);
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 0 0 4px rgba(255,224,128,.10);
+}
+.field label{
+  position: absolute;
+  left: 16px; top: 14px;
+  font-size: 14px;
+  color: rgba(255,255,255,.45);
+  pointer-events: none;
+  transition: all .22s ease;
+}
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label{
+  top: 6px;
+  font-size: 10.5px;
+  letter-spacing: .4px;
+  color: var(--yellow);
+}
+/* Show/hide password */
+.toggle-eye{
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,.4); font-size: 12px; font-weight: 600;
+  letter-spacing: .5px; transition: color .25s ease;
+}
+.toggle-eye:hover{ color: rgba(255,255,255,.8); }
+
+.row-between{
+  display: flex; align-items: center; justify-content: space-between;
+  margin: -2px 2px 18px;
+}
+.remember{ display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.remember input{ accent-color: var(--yellow); width: 14px; height: 14px; }
+.forgot{ font-size: 12px; color: rgba(255,224,128,.85); text-decoration: none; transition: color .25s ease; }
+.forgot:hover{ color: var(--yellow); }
+
+/* Submit */
+.submit{
+  position: relative;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--yellow), var(--yellow-glow));
+  color: #1a1400;
+  font-size: 15px; font-weight: 700; letter-spacing: .4px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .3s ease;
+  box-shadow: 0 10px 28px rgba(255,224,128,.22);
+}
+.submit:hover{ transform: translateY(-2px); box-shadow: 0 16px 38px rgba(255,224,128,.34); }
+.submit:active{ transform: translateY(0); }
+/* sheen sweep */
+.submit::after{
+  content:""; position:absolute; top:0; left:-120%;
+  width: 60%; height:100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-20deg);
+  transition: left .6s ease;
+}
+.submit:hover::after{ left: 140%; }
+
+.alt{
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+.alt a{ color: var(--yellow); text-decoration: none; font-weight: 600; }
+.alt a:hover{ text-decoration: underline; }
+
+.terms{
+  text-align:center; font-size: 11px; color: rgba(255,255,255,.35);
+  margin-top: 16px; line-height: 1.5;
+}
+.terms a{ color: rgba(255,224,128,.75); text-decoration: none; }
+
+@media (max-width: 460px){
+  .auth-card{ padding: 32px 24px 30px; }
+  .back{ top: 16px; left: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="orb a"></div>
+<div class="orb b"></div>
+
+<a class="back" href="/general/homepage.html">&larr; Back to home</a>
+
+<div class="page">
+  <div class="auth-card">
+
+    <!-- LOGO -->
+    <div class="logo">
+      <span class="y">B</span><span class="y">L</span><span class="y">A</span><span class="w">A</span><span class="w">Z</span><span class="w">O</span>
+    </div>
+    <p class="tagline" id="tagline">Welcome back — sign in to ride.</p>
+
+    <!-- TABS -->
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="login">Log In</button>
+      <button class="tab-btn" data-tab="signup">Sign Up</button>
+      <span class="tab-indicator"></span>
+    </div>
+
+    <!-- GOOGLE -->
+    <button class="google-btn" type="button" onclick="signInWithGoogle()">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.5 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.5 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.4 0 10.3-2.1 14-5.4l-6.5-5.3C29.6 34.8 26.9 36 24 36c-5.2 0-9.6-3.3-11.2-7.9l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.5 5.3C39.9 36.5 44 31 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="divider">or</div>
+
+    <!-- LOGIN FORM -->
+    <form class="form active" id="loginForm" onsubmit="return demoSubmit(event,'login');">
+      <div class="field">
+        <input type="email" id="loginEmail" placeholder=" " required>
+        <label for="loginEmail">Email address</label>
+      </div>
+      <div class="field">
+        <input type="password" id="loginPass" placeholder=" " required>
+        <label for="loginPass">Password</label>
+        <button type="button" class="toggle-eye" data-target="loginPass">SHOW</button>
+      </div>
+      <div class="row-between">
+        <label class="remember"><input type="checkbox"> Remember me</label>
+        <a class="forgot" href="#">Forgot password?</a>
+      </div>
+      <button class="submit" type="submit">Log In</button>
+      <p class="alt">New to Blaazo? <a href="#" data-goto="signup">Create an account</a></p>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form class="form" id="signupForm" onsubmit="return demoSubmit(event,'signup');">
+      <div class="role-label">I want to join as</div>
+      <div class="role-switch" id="roleSwitch">
+        <div class="role-opt active" data-role="passenger">🧍 Passenger</div>
+        <div class="role-opt" data-role="driver">🚗 Driver</div>
+        <span class="role-pill"></span>
+      </div>
+      <div class="field">
+        <input type="text" id="suName" placeholder=" " required>
+        <label for="suName">Full name</label>
+      </div>
+      <div class="field">
+        <input type="email" id="suEmail" placeholder=" " required>
+        <label for="suEmail">Email address</label>
+      </div>
+      <div class="field">
+        <input type="password" id="suPass" placeholder=" " required>
+        <label for="suPass">Create password</label>
+        <button type="button" class="toggle-eye" data-target="suPass">SHOW</button>
+      </div>
+      <button class="submit" type="submit">Create Account</button>
+      <p class="terms">By signing up you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>.</p>
+      <p class="alt">Already have an account? <a href="#" data-goto="login">Log in</a></p>
+    </form>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== Supabase client =====
+const SUPABASE_URL = 'https://rliekvmhjzctqbysmzad.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsaWVrdm1oanpjdHFieXNtemFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MTY1NDAsImV4cCI6MjA5NzA5MjU0MH0.zoNCginjS3OorrrcgG3k-0QKWUU9RAD6Aldg1WfkhJ0';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ===== Google sign-in =====
+async function signInWithGoogle(){
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+  if(error){ alert('Google sign-in error: ' + error.message); }
+}
+
+const tabs      = document.getElementById('tabs');
+const tabBtns   = document.querySelectorAll('.tab-btn');
+const loginForm = document.getElementById('loginForm');
+const signupForm= document.getElementById('signupForm');
+const tagline   = document.getElementById('tagline');
+
+function switchTab(tab){
+  const isSignup = tab === 'signup';
+  tabs.classList.toggle('signup', isSignup);
+  tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  loginForm.classList.toggle('active', !isSignup);
+  signupForm.classList.toggle('active', isSignup);
+  tagline.textContent = isSignup
+    ? 'Create your account and start sharing rides.'
+    : 'Welcome back — sign in to ride.';
+}
+
+tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+// in-form "create account / log in" links
+document.querySelectorAll('[data-goto]').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); switchTab(a.dataset.goto); });
+});
+
+// Open correct tab from hash (homepage Sign Up button uses #signup)
+if(location.hash === '#signup'){ switchTab('signup'); }
+
+// Role switch
+const roleSwitch = document.getElementById('roleSwitch');
+roleSwitch.querySelectorAll('.role-opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    roleSwitch.classList.toggle('driver', opt.dataset.role === 'driver');
+    roleSwitch.querySelectorAll('.role-opt').forEach(o => o.classList.toggle('active', o === opt));
+  });
+});
+
+// Password show / hide
+document.querySelectorAll('.toggle-eye').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.target);
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'HIDE' : 'SHOW';
+  });
+});
+
+// Demo submit (no backend yet — Firebase wires in here later)
+function demoSubmit(e, kind){
+  e.preventDefault();
+  const btn = e.target.querySelector('.submit');
+  const original = btn.textContent;
+  btn.textContent = kind === 'login' ? 'Signing in…' : 'Creating…';
+  setTimeout(() => {
+    btn.textContent = '✓ Success';
+    // Login → choose-role. Signup already picked a role → go straight to that page.
+    let dest = '/general/choose-role.html';
+    if(kind === 'signup'){
+      const role = roleSwitch.classList.contains('driver') ? 'driver' : 'passenger';
+      dest = role + '.html';
+    }
+    setTimeout(() => { window.location.href = dest; }, 500);
+  }, 700);
+  return false;
+}
+</script>
+
+</body>
+</html>
