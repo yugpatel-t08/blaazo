@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — Rides on your route</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',system-ui,sans-serif; }
+:root{ --yellow:#ffe680; }
+body{ background:#000; color:#fff; min-height:100vh; }
+
+.top{ position:sticky; top:0; z-index:1000; display:flex; align-items:center; gap:12px; padding:14px 16px; background:rgba(0,0,0,.92); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid rgba(255,255,255,.08); }
+.top .back{ width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+.top .back svg{ width:17px; height:17px; }
+.top .route{ min-width:0; }
+.top .route .r1{ font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.top .route .r2{ font-size:11.5px; color:rgba(255,255,255,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+#map{ height:200px; background:#0e0e0e; }
+.leaflet-tile{ filter:brightness(.85) contrast(1.05); }
+
+.wrap{ max-width:640px; margin:0 auto; padding:16px 14px 40px; }
+.count{ font-size:13px; color:rgba(255,255,255,.55); margin:2px 4px 14px; }
+.count b{ color:var(--yellow); }
+
+.card{ background:#141414; border:1px solid rgba(255,224,128,.18); border-radius:16px; padding:16px; margin-bottom:12px; }
+.c-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.av{ width:44px; height:44px; border-radius:50%; flex-shrink:0; background:#262626; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--yellow); }
+.c-name{ font-weight:600; font-size:15px; }
+.c-when{ font-size:12px; color:rgba(255,255,255,.5); margin-top:1px; }
+.c-price{ margin-left:auto; text-align:right; }
+.c-price .p{ font-size:18px; font-weight:800; color:var(--yellow); }
+.c-price .s{ font-size:10.5px; color:rgba(255,255,255,.45); }
+
+.c-route{ display:flex; gap:10px; margin-bottom:12px; }
+.c-route .rail{ display:flex; flex-direction:column; align-items:center; padding-top:4px; }
+.c-route .d1{ width:9px; height:9px; border-radius:50%; background:#9be38a; }
+.c-route .ln{ width:2px; flex:1; background:repeating-linear-gradient(180deg,rgba(255,255,255,.25) 0 3px,transparent 3px 7px); margin:3px 0; min-height:16px; }
+.c-route .d2{ width:9px; height:9px; border-radius:50%; background:var(--yellow); }
+.c-route .pts .pt{ font-size:13.5px; }
+.c-route .pts .pt + .pt{ margin-top:14px; }
+.c-route .pts .pt small{ display:block; font-size:11px; color:rgba(255,255,255,.45); }
+
+.tags{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.tag{ font-size:11px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.06); color:rgba(255,255,255,.7); }
+.tag.good{ background:rgba(126,208,112,.14); color:#9be38a; }
+
+.req{ width:100%; padding:12px; border:none; border-radius:12px; font-size:14px; font-weight:700; background:var(--yellow); color:#1a1400; cursor:pointer; }
+.req:disabled{ opacity:.55; cursor:default; }
+.req.done{ background:rgba(126,208,112,.16); color:#9be38a; }
+
+.state{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:50vh; text-align:center; gap:12px; padding:30px; }
+.state .ic{ font-size:42px; } .state h2{ font-size:18px; } .state p{ font-size:13.5px; color:rgba(255,255,255,.55); max-width:340px; line-height:1.6; }
+.state a{ color:var(--yellow); }
+.spin{ width:30px; height:30px; border:3px solid rgba(255,255,255,.15); border-top-color:var(--yellow); border-radius:50%; animation:s .8s linear infinite; margin:40px auto; }
+@keyframes s{ to{ transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <button class="back" onclick="history.length>1?history.back():location.href='/passenger/location-select.html'" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <div class="route">
+    <div class="r1" id="rTitle">Finding rides…</div>
+    <div class="r2" id="rSub"></div>
+  </div>
+</div>
+
+<div id="map"></div>
+<div class="wrap">
+  <div id="content"><div class="spin"></div></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+  'https://rliekvmhjzctqbysmzad.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsaWVrdm1oanpjdHFieXNtemFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MTY1NDAsImV4cCI6MjA5NzA5MjU0MH0.zoNCginjS3OorrrcgG3k-0QKWUU9RAD6Aldg1WfkhJ0'
+);
+
+const q = new URLSearchParams(location.search);
+const plng = parseFloat(q.get('plng')), plat = parseFloat(q.get('plat'));
+const dlng = parseFloat(q.get('dlng')), dlat = parseFloat(q.get('dlat'));
+const pname = q.get('pname') || 'Pickup', dname = q.get('dname') || 'Drop';
+const seats = parseInt(q.get('seats') || '1', 10);
+const content = document.getElementById('content');
+let user = null, map;
+
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function initials(n){ return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function fmtTime(t){ if(!t) return ''; const [h,m]=t.split(':'); let hh=+h; const ap=hh>=12?'PM':'AM'; hh=hh%12||12; return hh+':'+m+' '+ap; }
+function fmtDate(d){ if(!d) return ''; const dt=new Date(d+'T00:00'); return dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}); }
+function showState(ic,h,p){ content.innerHTML = '<div class="state"><div class="ic">'+ic+'</div><h2>'+h+'</h2><p>'+p+'</p></div>'; }
+
+function initMap(){
+  map = L.map('map', { zoomControl:false, attributionControl:false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  L.circleMarker([plat,plng], { radius:8, color:'#9be38a', fillColor:'#9be38a', fillOpacity:1, weight:2 }).addTo(map);
+  L.circleMarker([dlat,dlng], { radius:8, color:'#ffe680', fillColor:'#ffe680', fillOpacity:1, weight:2 }).addTo(map);
+  const b = L.latLngBounds([[plat,plng],[dlat,dlng]]);
+  map.fitBounds(b, { padding:[40,40] });
+  // draw the rider's own route for context
+  fetch('https://router.project-osrm.org/route/v1/driving/'+plng+','+plat+';'+dlng+','+dlat+'?overview=full&geometries=geojson')
+    .then(r=>r.json()).then(j=>{ if(j.routes&&j.routes[0]){ L.geoJSON(j.routes[0].geometry,{ style:{color:'#ffe680',weight:4,opacity:.65,dashArray:'2 8'} }).addTo(map); } }).catch(()=>{});
+}
+
+async function run(){
+  document.getElementById('rTitle').textContent = pname + '  →  ' + dname;
+  document.getElementById('rSub').textContent = 'Drivers heading the same way';
+
+  const { data:{ user: u } } = await sb.auth.getUser();
+  user = u;
+  if(!user){ showState('🔒','Please sign in','Log in to see drivers going your way and request a seat. <a href="/general/login.html">Go to login</a>'); return; }
+  if(isNaN(plat)||isNaN(dlat)){ showState('📍','Missing locations','Please pick your pickup and drop again. <a href="/passenger/location-select.html">Set route</a>'); return; }
+
+  initMap();
+
+  const { data: rides, error } = await sb.rpc('match_rides', {
+    p_pickup_lng: plng, p_pickup_lat: plat, p_drop_lng: dlng, p_drop_lat: dlat, p_seats: seats
+  });
+  if(error){ showState('⚠️','Something went wrong', esc(error.message)); return; }
+
+  if(!rides || !rides.length){
+    showState('🛣️','No rides on your route yet',
+      'No driver is currently heading from near <b>'+esc(pname)+'</b> toward <b>'+esc(dname)+'</b>. Try again later, or widen your pickup point. We only show drivers already going your way — never detours.');
+    return;
+  }
+  render(rides);
+}
+
+function render(rides){
+  const head = '<div class="count"><b>'+rides.length+'</b> driver'+(rides.length>1?'s':'')+' going your way</div>';
+  content.innerHTML = head + rides.map(cardHTML).join('');
+  rides.forEach(r => {
+    const btn = document.getElementById('req-'+r.ride_id);
+    if(btn) btn.addEventListener('click', () => requestSeat(r, btn));
+  });
+}
+
+function cardHTML(r){
+  const off = Math.round(Math.max(r.pickup_off_route_m||0, r.drop_off_route_m||0));
+  const offTag = off <= 250
+    ? '<span class="tag good">On your route</span>'
+    : '<span class="tag">~'+off+' m from route</span>';
+  const when = [fmtDate(r.ride_date), fmtTime(r.ride_time)].filter(Boolean).join(' · ');
+  return ''+
+  '<div class="card">'+
+    '<div class="c-head">'+
+      '<div class="av">'+esc(initials(r.driver_name))+'</div>'+
+      '<div><div class="c-name">'+esc(r.driver_name||'Driver')+'</div><div class="c-when">'+esc(when||'Scheduled')+'</div></div>'+
+      '<div class="c-price"><div class="p">&#8377;'+(r.price_per_seat==null?'—':esc(r.price_per_seat))+'</div><div class="s">per seat</div></div>'+
+    '</div>'+
+    '<div class="c-route">'+
+      '<div class="rail"><span class="d1"></span><span class="ln"></span><span class="d2"></span></div>'+
+      '<div class="pts"><div class="pt">'+esc(r.from_location||'')+'<small>Driver start</small></div>'+
+        '<div class="pt">'+esc(r.to_location||'')+'<small>Driver destination</small></div></div>'+
+    '</div>'+
+    '<div class="tags">'+offTag+'<span class="tag">'+r.seats_available+' seat'+(r.seats_available>1?'s':'')+' left</span></div>'+
+    '<button class="req" id="req-'+r.ride_id+'">Request seat</button>'+
+  '</div>';
+}
+
+async function requestSeat(r, btn){
+  btn.disabled = true; btn.textContent = 'Requesting…';
+  const { error } = await sb.from('bookings').insert({
+    ride_id: r.ride_id, passenger_id: user.id, seats_booked: seats, status: 'pending'
+  });
+  if(error){ btn.disabled=false; btn.textContent='Try again'; alert('Could not request: '+error.message); return; }
+  btn.classList.add('done'); btn.textContent = '✓ Requested — waiting for driver';
+}
+
+run();
+</script>
+</body>
+</html>

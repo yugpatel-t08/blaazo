@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — Favourites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{ --yellow:#ffe680; --muted:rgba(255,255,255,.55); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+html,body{ background:#000; color:#fff; min-height:100vh; }
+
+.topbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:14px; padding:16px 18px;
+  background:rgba(0,0,0,.9); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.back-btn{
+  width:38px; height:38px; flex-shrink:0;
+  border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04);
+  border-radius:50%; color:#fff; cursor:pointer; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; transition:all .25s ease;
+}
+.back-btn:hover{ border-color:rgba(255,255,255,.3); transform:translateX(-2px); }
+.back-btn svg{ width:17px; height:17px; }
+.topbar .title{ font-size:18px; font-weight:700; }
+
+.wrap{ max-width:680px; margin:0 auto; padding:24px 18px 60px; }
+.fav-head{ font-size:21px; font-weight:800; letter-spacing:-.3px; margin-bottom:6px; }
+.fav-sub{ font-size:13.5px; color:var(--muted); line-height:1.5; margin-bottom:24px; }
+
+.card{ background:#141414; border:1px solid rgba(255,224,128,.22); border-radius:18px; overflow:hidden; margin-bottom:16px; }
+.frow{
+  display:flex; align-items:flex-start; gap:16px; padding:18px;
+  background:transparent; border:none; width:100%; text-align:left;
+  color:#fff; text-decoration:none; cursor:pointer; transition:background .2s ease;
+}
+.frow:hover{ background:rgba(255,224,128,.05); }
+.frow + .frow{ border-top:1px solid rgba(255,255,255,.07); }
+.f-ic{
+  width:42px; height:42px; flex-shrink:0; border-radius:12px;
+  background:rgba(255,224,128,.10); border:1px solid rgba(255,224,128,.25);
+  color:var(--yellow); display:inline-flex; align-items:center; justify-content:center; margin-top:2px;
+}
+.f-ic svg{ width:20px; height:20px; }
+.f-txt{ flex:1; min-width:0; }
+.f-name{ display:block; font-size:15px; font-weight:700; }
+.f-addr{ display:block; font-size:12.5px; color:rgba(255,255,255,.5); line-height:1.5; margin-top:4px; }
+.f-chev{ width:18px; height:18px; color:rgba(255,255,255,.3); flex-shrink:0; margin-top:4px; }
+
+.add-btn{
+  display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
+  padding:15px; border-radius:14px;
+  border:1.5px dashed rgba(255,224,128,.4); background:transparent;
+  color:var(--yellow); font-size:14px; font-weight:600; cursor:pointer;
+  transition:background .25s ease, border-color .25s ease;
+}
+.add-btn:hover{ background:rgba(255,224,128,.06); border-color:rgba(255,224,128,.7); }
+.add-btn svg{ width:18px; height:18px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-btn" href="/general/settings.html" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/></svg>
+  </a>
+  <span class="title">Favourites</span>
+</header>
+
+<div class="wrap">
+
+  <h1 class="fav-head">Your favourites</h1>
+  <p class="fav-sub">Save your most-visited places for faster, one-tap rides.</p>
+
+  <div class="card">
+
+    <button class="frow" onclick="alert('Edit Work address — coming with backend.');">
+      <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/></svg></span>
+      <span class="f-txt"><span class="f-name">Work</span><span class="f-addr">1, Shyamratna Apartment Rd, Ghatlodiya, Ahmedabad, Gujarat 380061, India</span></span>
+      <svg class="f-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+
+    <button class="frow" onclick="alert('Edit Home address — coming with backend.');">
+      <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></span>
+      <span class="f-txt"><span class="f-name">Home</span><span class="f-addr">Anandbaug Apartment, opp. Om hospital, Ghatlodiya, Ahmedabad, Gujarat, India</span></span>
+      <svg class="f-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+
+    <button class="frow" onclick="alert('Edit College address — coming with backend.');">
+      <span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9l-10 -4l-10 4l10 4l10 -4v6"/><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4"/></svg></span>
+      <span class="f-txt"><span class="f-name">College</span><span class="f-addr">Adani University, nr. Vaishnodevi Circle, Shantigram, Gujarat, India</span></span>
+      <svg class="f-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+    </button>
+
+  </div>
+
+  <button class="add-btn" onclick="alert('Add a favourite place — opens location picker with backend.');">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add a favourite
+  </button>
+
+</div>
+
+</body>
+</html>

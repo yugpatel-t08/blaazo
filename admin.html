@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — Driver Verification</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',system-ui,sans-serif; }
+:root{ --yellow:#ffe680; }
+body{ background:#000; color:#fff; min-height:100vh; }
+
+.topbar{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px; background:rgba(0,0,0,.85); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(255,224,128,.14);
+}
+.brand{ font-weight:700; letter-spacing:4px; font-size:18px; }
+.brand .y{ color:var(--yellow); }
+.brand small{ display:block; letter-spacing:.5px; font-size:10px; font-weight:500; color:rgba(255,255,255,.45); margin-top:2px; }
+.who{ font-size:12px; color:rgba(255,255,255,.5); text-align:right; }
+
+.wrap{ max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+
+/* filter tabs */
+.tabs{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+.tab{ padding:7px 15px; border-radius:999px; font-size:12.5px; font-weight:600; cursor:pointer;
+  border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:rgba(255,255,255,.6); }
+.tab.on{ background:var(--yellow); border-color:var(--yellow); color:#1a1400; }
+
+.empty{ text-align:center; color:rgba(255,255,255,.4); padding:60px 20px; font-size:14px; }
+
+/* card */
+.card{ background:#141414; border:1px solid rgba(255,224,128,.18); border-radius:16px; padding:18px; margin-bottom:14px; }
+.card-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.avatar{ width:46px; height:46px; border-radius:50%; flex-shrink:0; object-fit:cover;
+  background:#262626; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--yellow); font-size:18px; }
+.ch-main{ flex:1; min-width:0; }
+.ch-name{ font-weight:600; font-size:15px; }
+.ch-sub{ font-size:12px; color:rgba(255,255,255,.5); margin-top:1px; word-break:break-all; }
+.badge{ font-size:10.5px; font-weight:700; padding:4px 9px; border-radius:999px; text-transform:uppercase; letter-spacing:.4px; }
+.badge.pending{  background:rgba(255,224,128,.14); color:var(--yellow); }
+.badge.verified{ background:rgba(126,208,112,.16); color:#9be38a; }
+.badge.rejected{ background:rgba(255,122,122,.16); color:#ff9b9b; }
+
+.grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-bottom:14px; }
+.cell .lbl{ font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:rgba(255,255,255,.4); }
+.cell .val{ font-size:13.5px; font-weight:500; margin-top:2px; }
+
+.docs{ display:flex; gap:9px; flex-wrap:wrap; margin-bottom:14px; }
+.docbtn{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600;
+  padding:9px 14px; border-radius:10px; cursor:pointer; border:1px solid rgba(255,224,128,.3);
+  background:rgba(255,224,128,.06); color:var(--yellow); }
+.docbtn:hover{ background:rgba(255,224,128,.12); }
+.docbtn.missing{ border-color:rgba(255,255,255,.12); background:rgba(255,255,255,.03); color:rgba(255,255,255,.35); cursor:not-allowed; }
+.docbtn svg{ width:15px; height:15px; }
+
+.actions{ display:flex; gap:10px; }
+.btn{ flex:1; padding:11px; border-radius:11px; font-size:13.5px; font-weight:700; cursor:pointer; border:none; }
+.btn.verify{ background:linear-gradient(180deg,#9be38a,#7ed070); color:#0c2a08; }
+.btn.reject{ background:rgba(255,122,122,.12); color:#ff9b9b; border:1px solid rgba(255,122,122,.3); }
+.btn:disabled{ opacity:.5; cursor:default; }
+
+.gate{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:80vh; text-align:center; padding:20px; gap:14px; }
+.gate .lock{ font-size:40px; }
+.gate h2{ font-size:18px; }
+.gate p{ font-size:13px; color:rgba(255,255,255,.5); max-width:320px; }
+.gate a{ color:var(--yellow); }
+.pwform{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:300px; margin-top:6px; }
+.pwform input{ width:100%; padding:13px 15px; border-radius:11px; font-size:15px; color:#fff;
+  background:#141414; border:1px solid rgba(255,224,128,.25); outline:none; text-align:center; letter-spacing:2px; }
+.pwform input:focus{ border-color:var(--yellow); }
+.pwform button{ width:100%; padding:13px; border-radius:11px; font-size:14.5px; font-weight:700; cursor:pointer;
+  border:none; background:var(--yellow); color:#1a1400; }
+.pwform button:disabled{ opacity:.5; cursor:default; }
+.pwerr{ font-size:12.5px; color:#ff9b9b; min-height:16px; }
+.spin{ width:30px; height:30px; border:3px solid rgba(255,255,255,.15); border-top-color:var(--yellow); border-radius:50%; animation:s .8s linear infinite; margin:40px auto; }
+@keyframes s{ to{ transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="y">BLA</span>AZO <small>Driver Verification</small></div>
+  <div class="who" id="who"></div>
+</div>
+
+<div class="wrap">
+  <div id="content"><div class="spin"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(
+  'https://rliekvmhjzctqbysmzad.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsaWVrdm1oanpjdHFieXNtemFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MTY1NDAsImV4cCI6MjA5NzA5MjU0MH0.zoNCginjS3OorrrcgG3k-0QKWUU9RAD6Aldg1WfkhJ0'
+);
+
+const content = document.getElementById('content');
+let rows = [];          // merged driver + profile
+let filter = 'pending';
+
+function gate(html){ content.innerHTML = '<div class="gate">' + html + '</div>'; }
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function initials(n){ return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+
+async function init(){
+  const { data:{ user } } = await sb.auth.getUser();
+  if(!user){ gate('<div class="lock">🔒</div><h2>Please sign in</h2><p>You need to be logged in as an administrator.</p><a href="/general/login.html">Go to login</a>'); return; }
+
+  document.getElementById('who').innerHTML = 'Signed in as<br>' + esc(user.email);
+
+  const { data: adminCheck } = await sb.rpc('is_admin');
+  if(!adminCheck){
+    gate('<div class="lock">⛔</div><h2>Access denied</h2><p>This page is for Blaazo administrators only. Your account (' + esc(user.email) + ') is not authorised.</p>');
+    return;
+  }
+
+  // Second gate: your password
+  const { data: hasPw } = await sb.rpc('admin_has_password');
+  if(hasPw){ showEnterPassword(); }
+  else      { showCreatePassword(); }
+}
+
+// First-time setup — admin chooses a password (server stores only a bcrypt hash)
+function showCreatePassword(){
+  gate(
+    '<div class="lock">🔑</div><h2>Create admin password</h2>'+
+    '<p>Set a password to protect this panel. You\'ll enter it every time you open it. Minimum 6 characters.</p>'+
+    '<div class="pwform">'+
+      '<input id="pw1" type="password" placeholder="New password" autocomplete="new-password">'+
+      '<input id="pw2" type="password" placeholder="Confirm password" autocomplete="new-password">'+
+      '<div class="pwerr" id="pwerr"></div>'+
+      '<button id="pwbtn">Set password &amp; continue</button>'+
+    '</div>'
+  );
+  const btn = document.getElementById('pwbtn');
+  const err = document.getElementById('pwerr');
+  async function submit(){
+    const a = document.getElementById('pw1').value, b = document.getElementById('pw2').value;
+    if(a.length < 6){ err.textContent = 'Password must be at least 6 characters.'; return; }
+    if(a !== b){ err.textContent = 'Passwords don\'t match.'; return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const { error } = await sb.rpc('set_admin_password', { p_password: a });
+    if(error){ err.textContent = error.message; btn.disabled = false; btn.textContent = 'Set password & continue'; return; }
+    sessionStorage.setItem('adminUnlocked','1');
+    await load();
+  }
+  btn.onclick = submit;
+  document.getElementById('pw2').addEventListener('keydown', e => { if(e.key==='Enter') submit(); });
+}
+
+// Returning visit — enter the password to unlock
+function showEnterPassword(){
+  // already unlocked earlier this browser-tab session? skip re-typing
+  if(sessionStorage.getItem('adminUnlocked')==='1'){ load(); return; }
+  gate(
+    '<div class="lock">🔒</div><h2>Enter admin password</h2>'+
+    '<p>This panel is locked. Enter your password to continue.</p>'+
+    '<div class="pwform">'+
+      '<input id="pw1" type="password" placeholder="Password" autocomplete="current-password" autofocus>'+
+      '<div class="pwerr" id="pwerr"></div>'+
+      '<button id="pwbtn">Unlock</button>'+
+    '</div>'
+  );
+  const btn = document.getElementById('pwbtn');
+  const err = document.getElementById('pwerr');
+  async function submit(){
+    const a = document.getElementById('pw1').value;
+    if(!a){ return; }
+    btn.disabled = true; btn.textContent = 'Checking…';
+    const { data: ok, error } = await sb.rpc('verify_admin_password', { p_password: a });
+    if(error){ err.textContent = error.message; btn.disabled=false; btn.textContent='Unlock'; return; }
+    if(ok === true){
+      sessionStorage.setItem('adminUnlocked','1');
+      await load();
+    }else{
+      err.textContent = 'Incorrect password.';
+      btn.disabled = false; btn.textContent = 'Unlock';
+      document.getElementById('pw1').value = '';
+      document.getElementById('pw1').focus();
+    }
+  }
+  btn.onclick = submit;
+  document.getElementById('pw1').addEventListener('keydown', e => { if(e.key==='Enter') submit(); });
+}
+
+function lockNow(e){ if(e) e.preventDefault(); sessionStorage.removeItem('adminUnlocked'); location.reload(); }
+
+async function load(){
+  const who = document.getElementById('who');
+  if(who && !who.dataset.locklink){ who.dataset.locklink='1'; who.innerHTML += ' · <a href="#" onclick="lockNow(event)" style="color:var(--yellow);">🔒 Lock</a>'; }
+  content.innerHTML = '<div class="spin"></div>';
+  const { data: drivers, error } = await sb.from('drivers').select('*').order('created_at',{ ascending:false });
+  if(error){ gate('<h2>Could not load</h2><p>'+esc(error.message)+'</p>'); return; }
+
+  const ids = drivers.map(d=>d.user_id);
+  let pmap = {};
+  if(ids.length){
+    const { data: profs } = await sb.from('profiles').select('id,name,phone,email,photo_url').in('id', ids);
+    (profs||[]).forEach(p => { pmap[p.id] = p; });
+  }
+  rows = drivers.map(d => ({ ...d, profile: pmap[d.user_id] || {} }));
+  render();
+}
+
+function render(){
+  const counts = { pending:0, verified:0, rejected:0 };
+  rows.forEach(r => { counts[r.status] = (counts[r.status]||0)+1; });
+
+  const tabs = ['pending','verified','rejected','all'].map(t => {
+    const n = t==='all' ? rows.length : (counts[t]||0);
+    return '<div class="tab'+(filter===t?' on':'')+'" onclick="setFilter(\''+t+'\')">'+t.charAt(0).toUpperCase()+t.slice(1)+' ('+n+')</div>';
+  }).join('');
+
+  const list = rows.filter(r => filter==='all' || r.status===filter);
+  let body;
+  if(!list.length){
+    body = '<div class="empty">No '+filter+' applications.</div>';
+  }else{
+    body = list.map(cardHTML).join('');
+  }
+  content.innerHTML = '<div class="tabs">'+tabs+'</div>'+body;
+}
+
+function setFilter(f){ filter=f; render(); }
+
+function cardHTML(r){
+  const p = r.profile;
+  const av = p.photo_url
+    ? '<img class="avatar" id="av-'+r.user_id+'" src="" alt="">'
+    : '<div class="avatar">'+esc(initials(p.name))+'</div>';
+  const st = r.status || 'pending';
+
+  const pdfBtn = r.license_pdf_url
+    ? '<button class="docbtn" onclick="viewDoc(\''+esc(r.license_pdf_url)+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>View License PDF</button>'
+    : '<span class="docbtn missing">No license PDF</span>';
+  const photoBtn = p.photo_url
+    ? '<button class="docbtn" onclick="viewDoc(\''+esc(p.photo_url)+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>View Photo</button>'
+    : '<span class="docbtn missing">No photo</span>';
+
+  const acts = st==='verified'
+    ? '<button class="btn reject" onclick="setStatus(\''+r.user_id+'\',\'rejected\')">Revoke</button>'
+    : st==='rejected'
+      ? '<button class="btn verify" onclick="setStatus(\''+r.user_id+'\',\'verified\')">Approve</button>'
+      : '<button class="btn verify" onclick="setStatus(\''+r.user_id+'\',\'verified\')">✓ Verify</button>'+
+        '<button class="btn reject" onclick="setStatus(\''+r.user_id+'\',\'rejected\')">✗ Reject</button>';
+
+  setTimeout(()=>{ if(p.photo_url) loadAvatar(r.user_id, p.photo_url); }, 0);
+
+  return ''+
+  '<div class="card" id="card-'+r.user_id+'">'+
+    '<div class="card-head">'+av+
+      '<div class="ch-main"><div class="ch-name">'+esc(p.name||'Unknown')+'</div>'+
+        '<div class="ch-sub">'+esc(p.email||'')+(p.phone?' · +91 '+esc(p.phone):'')+'</div></div>'+
+      '<span class="badge '+st+'">'+st+'</span>'+
+    '</div>'+
+    '<div class="grid">'+
+      cell('License No', r.license_no)+
+      cell('Vehicle No', r.vehicle_no)+
+      cell('Model', r.vehicle_model)+
+      cell('Colour', r.vehicle_colour)+
+    '</div>'+
+    '<div class="docs">'+pdfBtn+photoBtn+'</div>'+
+    '<div class="actions">'+acts+'</div>'+
+  '</div>';
+}
+
+function cell(lbl,val){ return '<div class="cell"><div class="lbl">'+lbl+'</div><div class="val">'+esc(val||'—')+'</div></div>'; }
+
+// Private bucket → fetch a short-lived signed URL, then open
+async function viewDoc(path){
+  const { data, error } = await sb.storage.from('driver-docs').createSignedUrl(path, 300);
+  if(error || !data){ alert('Could not open document: ' + (error? error.message : 'unknown error')); return; }
+  window.open(data.signedUrl, '_blank');
+}
+
+// Render the private avatar via signed URL
+async function loadAvatar(uid, path){
+  const { data } = await sb.storage.from('driver-docs').createSignedUrl(path, 300);
+  const el = document.getElementById('av-'+uid);
+  if(el && data) el.src = data.signedUrl;
+}
+
+async function setStatus(uid, status){
+  const card = document.getElementById('card-'+uid);
+  card.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+  const { error } = await sb.from('drivers').update({ verified: status==='verified', status }).eq('user_id', uid);
+  if(error){ alert('Update failed: '+error.message); card.querySelectorAll('.btn').forEach(b=>b.disabled=false); return; }
+  const r = rows.find(x=>x.user_id===uid);
+  if(r){ r.status=status; r.verified = status==='verified'; }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>

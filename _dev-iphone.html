@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — iPhone 17 Dev Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+html,body{
+  height:100vh; overflow:hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, #1c1c22 0%, #0a0a0c 60%, #000 100%);
+  color:#fff;
+}
+body{ display:flex; flex-direction:column; align-items:center; padding:14px; }
+
+.stage{
+  flex:1; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  min-height:0;
+}
+
+.toolbar{ display:flex; gap:10px; margin-bottom:4px; flex-wrap:wrap; justify-content:center; }
+.tb{
+  padding:8px 16px; border-radius:999px; font-size:12.5px; font-weight:600;
+  border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.65); cursor:pointer; transition:all .25s ease;
+}
+.tb:hover{ color:#fff; border-color:rgba(255,255,255,.35); }
+.tb.on{ background:#ffe680; border-color:#ffe680; color:#1a1400; }
+
+/* ============ iPHONE 17 BODY ============ */
+.iphone{
+  position:relative;
+  width:393px; height:832px;
+  flex-shrink:0;
+  transform-origin:center;
+  border-radius:62px;
+  background:#0b0b0d;
+  box-shadow:
+    0 0 0 5px #3a3a3f,
+    0 0 0 6.5px #1c1c1f,
+    0 30px 80px rgba(0,0,0,.85),
+    0 8px 30px rgba(0,0,0,.6),
+    inset 0 0 4px rgba(255,255,255,.08);
+}
+.btn-side{ position:absolute; left:-8px; width:3.5px; border-radius:3px; background:linear-gradient(90deg,#4a4a50,#2a2a2e); }
+.btn-action{ top:170px; height:34px; }
+.btn-volup{ top:230px; height:58px; }
+.btn-voldn{ top:298px; height:58px; }
+.btn-power{ position:absolute; right:-8px; top:240px; width:3.5px; height:92px; border-radius:3px; background:linear-gradient(90deg,#2a2a2e,#4a4a50); }
+
+.screen{
+  position:absolute; inset:11px;
+  border-radius:52px;
+  background:#000;
+  overflow:hidden;
+}
+.screen iframe{
+  width:100%; height:calc(100% - 58px);
+  margin-top:58px;
+  border:none; display:block;
+  background:#000;
+}
+
+.island{
+  position:absolute; top:21px; left:50%; transform:translateX(-50%);
+  width:118px; height:34px; border-radius:20px;
+  background:#000;
+  z-index:30;
+  box-shadow: inset 0 0 2px rgba(255,255,255,.06), 0 0 0 .5px rgba(255,255,255,.04);
+}
+.island::after{
+  content:""; position:absolute; right:17px; top:50%; transform:translateY(-50%);
+  width:9px; height:9px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #1d2b3a 0%, #060a10 60%);
+}
+
+.statusbar{
+  position:absolute; top:0; left:0; right:0; height:58px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 36px 0;
+  z-index:25; pointer-events:none;
+  color:#fff; font-size:14.5px; font-weight:600;
+}
+.sb-right{ display:flex; align-items:center; gap:7px; }
+.sb-right svg{ display:block; }
+
+.home-ind{
+  position:absolute; bottom:9px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:99px;
+  background:rgba(255,255,255,.85);
+  z-index:30; pointer-events:none;
+  mix-blend-mode:difference;
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar" id="toolbar">
+  <button class="tb on" data-src="/general/homepage.html">Homepage</button>
+  <button class="tb" data-src="/general/login.html">Login</button>
+  <button class="tb" data-src="/general/choose-role.html">Choose Role</button>
+  <button class="tb" data-src="/driver/driver.html">Driver Form</button>
+  <button class="tb" data-src="/driver/driver-home.html">Driver Home</button>
+  <button class="tb" data-src="/driver/post-a-ride.html">Post a Ride</button>
+  <button class="tb" data-src="/passenger/passenger.html">Passenger Form</button>
+  <button class="tb" data-src="/passenger/passenger-home.html">Passenger Home</button>
+  <button class="tb" data-src="/passenger/location-select.html">Location Select</button>
+  <button class="tb" data-src="/passenger/ride-results.html">Ride Results</button>
+  <button class="tb" data-src="/general/settings.html">Settings</button>
+  <button class="tb" data-src="/general/profile.html">Profile</button>
+  <button class="tb" data-src="/general/favourites.html">Favourites</button>
+  <button class="tb" data-src="/general/preferences.html">Preferences</button>
+  <button class="tb" data-src="/general/admin.html">Admin Verify</button>
+</div>
+
+<div class="stage" id="stage">
+<div class="iphone" id="phone">
+  <span class="btn-side btn-action"></span>
+  <span class="btn-side btn-volup"></span>
+  <span class="btn-side btn-voldn"></span>
+  <span class="btn-power"></span>
+
+  <div class="screen">
+    <div class="statusbar">
+      <span id="clock">9:41</span>
+      <span class="sb-right">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="#fff"><path d="M8.5 9.6a1.7 1.7 0 0 1 1.7 1.7L8.5 12l-1.7-.7a1.7 1.7 0 0 1 1.7-1.7Z"/><path d="M5 8.2a5 5 0 0 1 7 0l-1.2 1.2a3.3 3.3 0 0 0-4.6 0L5 8.2Z" opacity=".85"/><path d="M2.5 5.7a8.6 8.6 0 0 1 12 0l-1.2 1.2a6.9 6.9 0 0 0-9.6 0L2.5 5.7Z" opacity=".7"/><path d="M0 3.2a12.2 12.2 0 0 1 17 0l-1.2 1.2a10.5 10.5 0 0 0-14.6 0L0 3.2Z" opacity=".5"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13"><rect x="0" y="0" width="23" height="13" rx="4" fill="none" stroke="rgba(255,255,255,.5)"/><rect x="2" y="2" width="15" height="9" rx="2.5" fill="#fff"/><rect x="24" y="4" width="2" height="5" rx="1" fill="rgba(255,255,255,.5)"/></svg>
+      </span>
+    </div>
+
+    <iframe id="frame" src="/general/homepage.html" title="App preview"></iframe>
+    <div class="home-ind"></div>
+  </div>
+
+  <div class="island"></div>
+</div>
+</div>
+
+<script>
+function tick(){
+  const d = new Date();
+  let h = d.getHours() % 12 || 12;
+  document.getElementById('clock').textContent = h + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+tick(); setInterval(tick, 15000);
+
+const stage = document.getElementById('stage');
+const phone = document.getElementById('phone');
+function fit(){
+  const s = Math.min(stage.clientHeight / 880, stage.clientWidth / 460);
+  phone.style.transform = 'scale(' + s + ')';
+}
+fit();
+window.addEventListener('resize', fit);
+
+const frame = document.getElementById('frame');
+document.querySelectorAll('.tb').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tb').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    frame.src = b.dataset.src;
+  });
+});
+</script>
+
+</body>
+</html>

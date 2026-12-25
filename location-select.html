@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — Set Your Route</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{ --yellow:#ffe680; --yellow-glow:#ffd95c; --muted:rgba(255,255,255,.55); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+html,body{ background:#000; color:#fff; min-height:100vh; }
+
+.icon{ display:inline-block; width:1em; height:1em; vertical-align:-.125em; }
+
+/* ===== Top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:14px;
+  padding:16px 18px;
+  background:rgba(0,0,0,.9); backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.back-btn{
+  width:38px; height:38px; flex-shrink:0;
+  border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04);
+  border-radius:50%; color:#fff; font-size:17px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:all .25s ease; text-decoration:none;
+}
+.back-btn:hover{ border-color:rgba(255,255,255,.3); transform:translateX(-2px); }
+.topbar .title{ font-size:16px; font-weight:600; letter-spacing:.2px; }
+
+.wrap{ max-width:680px; margin:0 auto; padding:18px 18px 100px; }
+
+/* ===== Route box ===== */
+.route-box{
+  display:flex; align-items:stretch; gap:12px;
+  background:#141414; border:1px solid rgba(255,224,128,.3);
+  border-radius:16px; padding:8px 12px;
+  margin-bottom:18px;
+}
+.route-icons{ display:flex; flex-direction:column; align-items:center; padding:18px 2px; }
+.route-icons .dot{ width:11px; height:11px; border-radius:50%; background:var(--yellow); box-shadow:0 0 8px rgba(255,224,128,.6); flex-shrink:0; }
+.route-icons .line{ flex:1; width:2px; background:repeating-linear-gradient(180deg, rgba(255,255,255,.25) 0 3px, transparent 3px 7px); margin:5px 0; min-height:18px; }
+.route-icons .pin{ color:var(--yellow); font-size:15px; flex-shrink:0; }
+
+.route-fields{ flex:1; display:flex; flex-direction:column; min-width:0; }
+.field-row{ display:flex; align-items:center; height:52px; }
+.field-row + .field-row{ border-top:1px solid rgba(255,255,255,.08); }
+.field-row input{
+  flex:1; min-width:0; border:none; background:transparent; outline:none;
+  color:#fff; font-size:14.5px;
+}
+.field-row input::placeholder{ color:rgba(255,255,255,.4); }
+.field-row.active input::placeholder{ color:rgba(255,224,128,.55); }
+.clear{
+  display:none; flex-shrink:0; width:22px; height:22px; border-radius:50%;
+  border:none; background:rgba(255,255,255,.1); color:rgba(255,255,255,.6);
+  font-size:11px; cursor:pointer; align-items:center; justify-content:center;
+}
+.field-row.has-text .clear{ display:inline-flex; }
+.clear:hover{ background:rgba(255,255,255,.2); color:#fff; }
+
+.swap{
+  align-self:center; flex-shrink:0;
+  width:36px; height:36px; border-radius:50%;
+  border:1px solid rgba(255,224,128,.4); background:rgba(255,224,128,.08);
+  color:var(--yellow); font-size:16px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:transform .35s ease, background .25s ease;
+}
+.swap:hover{ background:rgba(255,224,128,.18); transform:rotate(180deg); }
+
+/* ===== Shortcuts ===== */
+.shortcuts{ display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+.chip{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:9px 16px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.14); background:#141414;
+  color:rgba(255,255,255,.8); font-size:13px; font-weight:500; cursor:pointer;
+  transition:all .25s ease;
+}
+.chip:hover{ border-color:rgba(255,224,128,.5); color:#fff; }
+.chip .ci{ color:var(--yellow); font-size:15px; }
+
+/* ===== GPS row ===== */
+.gps-row{
+  display:flex; align-items:center; gap:13px; width:100%;
+  padding:14px 4px; border:none; background:transparent; cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  color:#fff; text-align:left;
+}
+.gps-ic{
+  width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  background:rgba(255,224,128,.12); border:1px solid rgba(255,224,128,.35);
+  color:var(--yellow); font-size:18px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.gps-row .g-main{ display:block; font-size:14px; font-weight:500; color:var(--yellow); }
+.gps-row .g-sub{ display:block; font-size:11.5px; color:rgba(255,255,255,.4); margin-top:2px; }
+
+/* ===== Suggestion list ===== */
+.list-head{ font-size:12px; color:rgba(255,255,255,.4); letter-spacing:1.5px; text-transform:uppercase; margin:18px 4px 4px; font-weight:600; }
+.place{
+  display:flex; align-items:center; gap:13px; width:100%;
+  padding:13px 4px; border:none; background:transparent; cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  color:#fff; text-align:left;
+  transition:background .2s ease;
+}
+.place:hover{ background:rgba(255,255,255,.03); }
+.place .p-ic{
+  width:40px; height:40px; border-radius:50%; flex-shrink:0;
+  background:rgba(255,255,255,.06); color:rgba(255,255,255,.6); font-size:17px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.place .p-txt{ min-width:0; flex:1; }
+.place .p-name{ font-size:14px; font-weight:500; }
+.place .p-name b{ color:var(--yellow); font-weight:700; }
+.place .p-sub{ font-size:11.5px; color:rgba(255,255,255,.42); margin-left:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.empty{ text-align:center; color:rgba(255,255,255,.35); font-size:13px; padding:30px 0; }
+
+/* ===== Confirm (fixed footer bar) ===== */
+.footer{
+  position:fixed; left:0; right:0; bottom:0; z-index:45;
+  background:#000; border-top:1px solid rgba(255,255,255,.08);
+  padding:12px 18px;
+  display:flex; justify-content:center;
+}
+.confirm{
+  width:100%; max-width:644px;
+  padding:15px; border:none; border-radius:14px;
+  background:linear-gradient(180deg,var(--yellow),var(--yellow-glow));
+  color:#1a1400; font-size:15px; font-weight:700; letter-spacing:.4px;
+  cursor:pointer; box-shadow:0 10px 30px rgba(255,224,128,.25);
+  transition:transform .2s ease, box-shadow .3s ease, opacity .25s ease;
+}
+.confirm:hover{ transform:translateY(-2px); box-shadow:0 16px 40px rgba(255,224,128,.34); }
+.confirm:disabled{ opacity:.4; cursor:default; transform:none; box-shadow:none; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-btn" href="/passenger/passenger-home.html" aria-label="Back">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/></svg>
+  </a>
+  <span class="title">Set your route</span>
+</header>
+
+<div class="wrap">
+
+  <!-- ROUTE BOX -->
+  <div class="route-box">
+    <div class="route-icons">
+      <span class="dot"></span>
+      <span class="line"></span>
+      <span class="pin">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg>
+      </span>
+    </div>
+    <div class="route-fields">
+      <div class="field-row active" data-field="pickup">
+        <input id="pickup" type="text" placeholder="Pickup location" autocomplete="off">
+        <button class="clear" data-for="pickup" aria-label="Clear pickup">✕</button>
+      </div>
+      <div class="field-row" data-field="drop">
+        <input id="drop" type="text" placeholder="Where to?" autocomplete="off">
+        <button class="clear" data-for="drop" aria-label="Clear drop">✕</button>
+      </div>
+    </div>
+    <button class="swap" id="swap" aria-label="Swap pickup and drop">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><polyline points="7 4 7 20"/><polyline points="4 7 7 4 10 7"/><polyline points="17 20 17 4"/><polyline points="14 17 17 20 20 17"/></svg>
+    </button>
+  </div>
+
+  <!-- SHORTCUTS -->
+  <div class="shortcuts">
+    <button class="chip" data-place="Home" data-sub="Bopal, Ahmedabad">
+      <span class="ci"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px;"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></span>
+      Home
+    </button>
+    <button class="chip" data-place="Work" data-sub="Satellite, Ahmedabad">
+      <span class="ci"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px;"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/></svg></span>
+      Work
+    </button>
+  </div>
+
+  <!-- GPS -->
+  <button class="gps-row" id="gps">
+    <span class="gps-ic">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+    </span>
+    <span>
+      <span class="g-main" id="gpsMain">Use my current location</span>
+      <span class="g-sub" id="gpsSub">Tap to detect via GPS</span>
+    </span>
+  </button>
+
+  <!-- LIST (recents or suggestions) -->
+  <div id="listArea"></div>
+</div>
+
+<div class="footer">
+  <button class="confirm" id="confirm" disabled>Select both locations</button>
+</div>
+
+<script>
+/* ---- Quick-fill places for the idle list (coords resolved on tap via Nominatim) ---- */
+const POPULAR = [
+  {name:'Bopal', sub:'Ahmedabad, Gujarat'},
+  {name:'Satellite', sub:'Ahmedabad, Gujarat'},
+  {name:'Prahlad Nagar', sub:'Ahmedabad, Gujarat'},
+  {name:'Vastrapur', sub:'Ahmedabad, Gujarat'},
+  {name:'SG Highway', sub:'Ahmedabad, Gujarat'},
+  {name:'Gandhinagar', sub:'Gujarat'},
+  {name:'Vadodara', sub:'Gujarat'},
+  {name:'Surat', sub:'Gujarat'}
+];
+
+const RECENT_KEY = 'blaazo_recent_places';
+const pickup = document.getElementById('pickup');
+const drop   = document.getElementById('drop');
+const listArea = document.getElementById('listArea');
+const confirmBtn = document.getElementById('confirm');
+let active = 'pickup';
+let pickupSel = null, dropSel = null;     // {name, sub, lng, lat}
+let lastResults = [];                      // current Nominatim results
+let searchTimer = null, reqSeq = 0;
+
+const svgClock = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14" stroke-linecap="round"/></svg>';
+const svgPin   = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg>';
+
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function getRecents(){ try{ return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; }catch(e){ return []; } }
+function saveRecent(place){
+  let r = getRecents().filter(p => p.name !== place.name);
+  r.unshift({ name:place.name, sub:place.sub, lng:place.lng, lat:place.lat });
+  localStorage.setItem(RECENT_KEY, JSON.stringify(r.slice(0,5)));
+}
+
+function activeInput(){ return active === 'pickup' ? pickup : drop; }
+function setActive(field){
+  active = field;
+  document.querySelectorAll('.field-row').forEach(r => r.classList.toggle('active', r.dataset.field === field));
+  render();
+}
+function highlight(text, q){
+  if(!q) return text;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if(i < 0) return esc(text);
+  return esc(text.slice(0,i)) + '<b>' + esc(text.slice(i, i+q.length)) + '</b>' + esc(text.slice(i+q.length));
+}
+
+/* ---- real geocoding via free OpenStreetMap Nominatim ---- */
+async function geocode(q){
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=' + encodeURIComponent(q));
+  const list = await r.json();
+  if(!list.length) return null;
+  return { lng: parseFloat(list[0].lon), lat: parseFloat(list[0].lat) };
+}
+
+function render(){
+  const q = activeInput().value.trim();
+  if(q.length >= 3){
+    listArea.innerHTML = '<div class="empty">Searching…</div>';
+    if(searchTimer) clearTimeout(searchTimer);
+    const mySeq = ++reqSeq;
+    searchTimer = setTimeout(async () => {
+      try{
+        const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(q));
+        const list = await r.json();
+        if(mySeq !== reqSeq) return;   // a newer keystroke superseded this
+        lastResults = list.map(p => ({
+          name: p.display_name.split(',')[0],
+          sub:  p.display_name.split(',').slice(1,4).join(',').trim(),
+          lng:  parseFloat(p.lon), lat: parseFloat(p.lat)
+        }));
+        if(!lastResults.length){ listArea.innerHTML = '<div class="empty">No places found for "' + esc(q) + '"</div>'; return; }
+        paintList(lastResults, q, svgPin);
+      }catch(e){ listArea.innerHTML = '<div class="empty">Search failed — check your connection</div>'; }
+    }, 350);
+  }else{
+    let html = '';
+    const recents = getRecents();
+    const items = [];
+    if(recents.length){
+      html += '<div class="list-head">Recent</div>';
+      recents.forEach(p => { html += placeRow(p, '', svgClock, items.length); items.push(p); });
+    }
+    html += '<div class="list-head">Popular places</div>';
+    POPULAR.forEach(p => { html += placeRow(p, '', svgPin, items.length); items.push(p); });
+    listArea.innerHTML = html;
+    wireRows(items);
+  }
+}
+
+function paintList(items, q, ic){
+  listArea.innerHTML = items.map((p, i) => placeRow(p, q, ic, i)).join('');
+  wireRows(items);
+}
+function wireRows(items){
+  listArea.querySelectorAll('.place').forEach(el => {
+    el.addEventListener('click', () => choose(items[+el.dataset.i]));
+  });
+}
+function placeRow(p, q, ic, idx){
+  return '<button class="place" data-i="'+idx+'">' +
+           '<span class="p-ic">'+ic+'</span>' +
+           '<span class="p-txt">' +
+             '<span class="p-name">'+highlight(p.name,q)+'</span>' +
+             '<span class="p-sub">'+esc(p.sub||'')+'</span>' +
+           '</span>' +
+         '</button>';
+}
+
+async function choose(place){
+  if(!place) return;
+  // resolve coords if a quick-fill/recent without them
+  if(place.lng == null || isNaN(place.lng)){
+    activeInput().value = place.name;
+    confirmBtn.textContent = 'Locating…';
+    const g = await geocode(place.name + (place.sub ? (' ' + place.sub) : ''));
+    if(!g){ updateConfirm(); alert('Could not locate "' + place.name + '". Try typing the full address.'); return; }
+    place = { ...place, lng:g.lng, lat:g.lat };
+  }
+  activeInput().value = place.name;
+  if(active === 'pickup') pickupSel = place; else dropSel = place;
+  markText();
+  saveRecent(place);
+  if(active === 'pickup' && !dropSel){ drop.focus(); setActive('drop'); }
+  else if(active === 'drop' && !pickupSel){ pickup.focus(); setActive('pickup'); }
+  else render();
+  updateConfirm();
+}
+
+function markText(){
+  document.querySelectorAll('.field-row').forEach(r => {
+    const inp = r.querySelector('input');
+    r.classList.toggle('has-text', !!inp.value.trim());
+  });
+}
+function updateConfirm(){
+  const ok = pickupSel && dropSel;
+  confirmBtn.disabled = !ok;
+  confirmBtn.textContent = ok ? 'Find rides  →' : 'Select both locations';
+}
+
+/* events */
+[pickup, drop].forEach(inp => {
+  inp.addEventListener('focus', () => setActive(inp.id));
+  inp.addEventListener('input', () => {
+    if(inp.id === 'pickup') pickupSel = null; else dropSel = null;  // typing invalidates a picked place
+    markText(); render(); updateConfirm();
+  });
+});
+
+document.querySelectorAll('.clear').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.for);
+    inp.value = ''; inp.focus();
+    if(inp.id === 'pickup') pickupSel = null; else dropSel = null;
+    setActive(inp.id); markText(); updateConfirm();
+  });
+});
+
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => choose({ name:c.dataset.place, sub:c.dataset.sub }));
+});
+
+document.getElementById('swap').addEventListener('click', () => {
+  const tv = pickup.value; pickup.value = drop.value; drop.value = tv;
+  const ts = pickupSel; pickupSel = dropSel; dropSel = ts;
+  markText(); render(); updateConfirm();
+});
+
+document.getElementById('gps').addEventListener('click', () => {
+  const main = document.getElementById('gpsMain');
+  const sub  = document.getElementById('gpsSub');
+  main.textContent = 'Detecting…'; sub.textContent = 'Please allow location access';
+  if(!navigator.geolocation){ sub.textContent = 'GPS not supported on this device'; return; }
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    let name = 'Current location', subTxt = 'Detected via GPS';
+    try{
+      const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng);
+      const j = await r.json();
+      if(j && j.display_name){ name = j.display_name.split(',')[0]; subTxt = j.display_name.split(',').slice(1,3).join(',').trim(); }
+    }catch(e){}
+    main.textContent = 'Use my current location';
+    sub.textContent = 'Located ✓';
+    active = 'pickup'; setActive('pickup');
+    await choose({ name, sub:subTxt, lng, lat });
+  }, () => { main.textContent = 'Use my current location'; sub.textContent = 'Location access denied'; });
+});
+
+confirmBtn.addEventListener('click', () => {
+  if(confirmBtn.disabled || !pickupSel || !dropSel) return;
+  const qs = new URLSearchParams({
+    plng: pickupSel.lng, plat: pickupSel.lat, pname: pickupSel.name,
+    dlng: dropSel.lng,   dlat: dropSel.lat,   dname: dropSel.name, seats: '1'
+  });
+  location.href = '/passenger/ride-results.html?' + qs.toString();
+});
+
+/* init */
+markText();
+render();
+pickup.focus();
+</script>
+
+</body>
+</html>

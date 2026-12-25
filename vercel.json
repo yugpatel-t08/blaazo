@@ -1,0 +1,32 @@
+{
+  "headers": [
+    {
+      "source": "/(.*\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    }
+  ],
+  "redirects": [
+    { "source": "/driver-home.html",     "destination": "/driver/driver-home.html" },
+    { "source": "/driver.html",          "destination": "/driver/driver.html" },
+    { "source": "/post-a-ride.html",     "destination": "/driver/post-a-ride.html" },
+    { "source": "/passenger-home.html",  "destination": "/passenger/passenger-home.html" },
+    { "source": "/passenger.html",       "destination": "/passenger/passenger.html" },
+    { "source": "/location-select.html", "destination": "/passenger/location-select.html" },
+    { "source": "/homepage.html",        "destination": "/general/homepage.html" },
+    { "source": "/login.html",           "destination": "/general/login.html" },
+    { "source": "/choose-role.html",     "destination": "/general/choose-role.html" },
+    { "source": "/settings.html",        "destination": "/general/settings.html" },
+    { "source": "/profile.html",         "destination": "/general/profile.html" },
+    { "source": "/favourites.html",      "destination": "/general/favourites.html" },
+    { "source": "/preferences.html",     "destination": "/general/preferences.html" },
+    { "source": "/admin.html",           "destination": "/general/admin.html" }
+  ]
+}

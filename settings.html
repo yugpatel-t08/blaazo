@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blaazo — Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{ --yellow:#ffe680; --muted:rgba(255,255,255,.55); }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+html,body{ background:#000; color:#fff; min-height:100vh; }
+.icon{ display:inline-block; width:1em; height:1em; vertical-align:-.125em; }
+
+/* ===== Top bar ===== */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:14px;
+  padding:16px 18px;
+  background:rgba(0,0,0,.9); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.back-btn{
+  width:38px; height:38px; flex-shrink:0;
+  border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04);
+  border-radius:50%; color:#fff; cursor:pointer; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:all .25s ease;
+}
+.back-btn:hover{ border-color:rgba(255,255,255,.3); transform:translateX(-2px); }
+.back-btn svg{ width:17px; height:17px; }
+.topbar .title{ font-size:18px; font-weight:700; letter-spacing:.2px; }
+
+.wrap{ max-width:680px; margin:0 auto; padding:24px 18px 60px; }
+
+/* ===== Section ===== */
+.sec-label{
+  font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase;
+  color:var(--yellow); margin:6px 4px 12px;
+}
+
+/* grouped card */
+.card{
+  background:#141414; border:1px solid rgba(255,224,128,.22);
+  border-radius:18px; overflow:hidden;
+}
+.srow{
+  display:flex; align-items:center; gap:16px;
+  padding:17px 18px; cursor:pointer;
+  background:transparent; border:none; width:100%; text-align:left;
+  color:#fff; text-decoration:none;
+  transition:background .2s ease;
+}
+.srow + .srow{ border-top:1px solid rgba(255,255,255,.07); }
+.srow:hover{ background:rgba(255,224,128,.05); }
+.s-ic{
+  width:42px; height:42px; flex-shrink:0; border-radius:12px;
+  background:rgba(255,224,128,.10); border:1px solid rgba(255,224,128,.25);
+  color:var(--yellow);
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.s-ic svg{ width:21px; height:21px; }
+.s-txt{ flex:1; min-width:0; }
+.s-title{ display:block; font-size:15px; font-weight:600; }
+.s-sub{ display:block; font-size:12.5px; color:rgba(255,255,255,.5); margin-top:3px; }
+.s-chev{ width:18px; height:18px; color:rgba(255,255,255,.3); flex-shrink:0; }
+
+.foot-note{
+  text-align:center; font-size:11.5px; color:rgba(255,255,255,.35);
+  margin-top:26px; line-height:1.6;
+}
+.foot-note .y{ color:rgba(255,224,128,.7); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-btn" href="/passenger/passenger-home.html" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/></svg>
+  </a>
+  <span class="title">Settings</span>
+</header>
+
+<div class="wrap">
+
+  <div class="sec-label">General</div>
+
+  <div class="card">
+
+    <!-- PROFILE -->
+    <a class="srow" href="/general/profile.html">
+      <span class="s-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>
+      </span>
+      <span class="s-txt">
+        <span class="s-title">Profile</span>
+        <span class="s-sub">+91 63512 76158</span>
+      </span>
+      <svg class="s-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+    </a>
+
+    <!-- FAVOURITES -->
+    <a class="srow" href="/general/favourites.html">
+      <span class="s-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.57l-7.5 7.43l-7.5 -7.43a5 5 0 1 1 7.5 -6.57a5 5 0 1 1 7.5 6.57"/></svg>
+      </span>
+      <span class="s-txt">
+        <span class="s-title">Favourites</span>
+        <span class="s-sub">Manage favourite locations</span>
+      </span>
+      <svg class="s-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+    </a>
+
+    <!-- PREFERENCES -->
+    <a class="srow" href="/general/preferences.html">
+      <span class="s-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="6" r="2"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="16" y1="6" x2="20" y2="6"/><circle cx="8" cy="12" r="2"/><line x1="4" y1="12" x2="6" y2="12"/><line x1="10" y1="12" x2="20" y2="12"/><circle cx="17" cy="18" r="2"/><line x1="4" y1="18" x2="15" y2="18"/><line x1="19" y1="18" x2="20" y2="18"/></svg>
+      </span>
+      <span class="s-txt">
+        <span class="s-title">Preferences</span>
+        <span class="s-sub">Manage preferences</span>
+      </span>
+      <svg class="s-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+    </a>
+
+  </div>
+
+  <p class="foot-note">Account actions like <span class="y">About</span> &amp; <span class="y">Logout</span> are in your profile menu.</p>
+
+</div>
+
+</body>
+</html>

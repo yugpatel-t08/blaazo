@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo 10 — Dashboard Selector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{ --yellow: #ffe680; }
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif; -webkit-font-smoothing:antialiased; }
+
+html, body{
+  background:
+    radial-gradient(ellipse 65% 55% at 12% 5%,  rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 35%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 95%, rgba(255,255,255,0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(255,255,255,0.05) 0%, transparent 75%),
+    #000;
+  background-attachment: fixed;
+  color: #fff;
+  min-height: 100vh;
+}
+
+.shell{ max-width: 1100px; margin: 0 auto; padding: 60px 24px 100px; text-align: center; }
+.tag{ display:inline-block; font-size:11px; font-weight:600; letter-spacing:4px; text-transform:uppercase;
+  color: var(--yellow); padding:8px 18px; border:1px solid rgba(255,224,128,.3); border-radius:999px; margin-bottom:22px; }
+.title{ font-size: clamp(28px,4vw,46px); font-weight:800; letter-spacing:-.5px; margin-bottom:14px;
+  text-shadow: 0 2px 1px rgba(0,0,0,.95), 0 6px 14px rgba(0,0,0,.85), 0 20px 40px rgba(0,0,0,.6); }
+.sub{ font-size:14px; color:rgba(255,255,255,.62); max-width:560px; margin:0 auto 50px; line-height:1.6; }
+
+/* ============ DASHBOARD ============ */
+.dash{
+  position: relative;
+  margin: 0 auto;
+  width: min(560px, 90vw);
+  height: min(560px, 90vw);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.gauge-svg{ width: 100%; height: 100%; overflow: visible; }
+.gauge-bg{ fill: #0a0a0a; stroke: rgba(255,255,255,.08); stroke-width: 1; }
+.gauge-ring{ fill: none; stroke: rgba(255,255,255,.05); stroke-width: 2; }
+.gauge-arc{
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 12px rgba(255,224,128,.6));
+  transition: stroke-dashoffset 1s cubic-bezier(.7,0,.2,1);
+}
+.tick{ stroke: rgba(255,255,255,.35); stroke-width: 2; }
+.tick.major{ stroke: rgba(255,255,255,.7); stroke-width: 3; }
+.tick.active{ stroke: var(--yellow); filter: drop-shadow(0 0 6px rgba(255,224,128,.8)); }
+
+/* Needle */
+.needle{
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 4px; height: 38%;
+  background: linear-gradient(180deg, var(--yellow), #ffb800);
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotate(0deg);
+  border-radius: 4px;
+  box-shadow: 0 0 16px rgba(255,224,128,.8), 0 0 40px rgba(255,224,128,.3);
+  transition: transform 1s cubic-bezier(.7,0,.2,1);
+  z-index: 5;
+}
+.needle::before{
+  content: ""; position: absolute; top: -8px; left: -4px;
+  border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-bottom: 12px solid var(--yellow);
+  filter: drop-shadow(0 0 6px rgba(255,224,128,.6));
+}
+.hub{
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow), #ffb800 60%, #5a4400 100%);
+  box-shadow: 0 0 20px rgba(255,224,128,.7), inset 0 -3px 6px rgba(0,0,0,.5);
+  z-index: 6;
+}
+
+/* Center display */
+.display{
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, calc(-50% + 100px));
+  width: 300px;
+  text-align: center;
+  z-index: 4;
+}
+.display .num{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 3px;
+  color: var(--yellow);
+  margin-bottom: 4px;
+}
+.display .ic{ font-size: 36px; margin-bottom: 8px; line-height: 1; }
+.display h3{
+  font-size: 17px; font-weight: 700; margin-bottom: 8px;
+  letter-spacing: -.2px;
+}
+.display p{
+  font-size: 12.5px;
+  color: rgba(255,255,255,.65);
+  line-height: 1.55;
+  padding: 0 12px;
+}
+
+/* Side gauges */
+.mini{
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 2px;
+  color: rgba(255,224,128,.7);
+}
+.mini .lbl{ color: rgba(255,255,255,.4); margin-bottom: 4px; }
+.mini.tl{ top: 24px; left: 24px; text-align: left; }
+.mini.tr{ top: 24px; right: 24px; text-align: right; }
+.mini.bl{ bottom: 24px; left: 24px; text-align: left; }
+.mini.br{ bottom: 24px; right: 24px; text-align: right; }
+
+/* Mode buttons */
+.modes{
+  display: flex; justify-content: center; gap: 10px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+.mode{
+  padding: 10px 16px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  color: rgba(255,255,255,.7);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: all .35s ease;
+  letter-spacing: 1px;
+}
+.mode:hover{ background: rgba(255,224,128,.1); border-color: rgba(255,224,128,.3); color: #fff; }
+.mode.active{
+  background: rgba(255,224,128,.15);
+  border-color: var(--yellow);
+  color: var(--yellow);
+  box-shadow: 0 0 16px rgba(255,224,128,.3);
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <span class="tag">Demo 10 / 15</span>
+  <h1 class="title">Speedometer Dashboard</h1>
+  <p class="sub">Click a mode below — the needle sweeps to point at that feature, the gauge arc fills, and the central display shows the details. A car-themed UI for a ride-sharing brand.</p>
+
+  <div class="dash">
+
+    <svg class="gauge-svg" viewBox="0 0 400 400">
+      <!-- Outer ring -->
+      <circle class="gauge-bg" cx="200" cy="200" r="190" />
+      <circle class="gauge-ring" cx="200" cy="200" r="170" />
+      <circle class="gauge-ring" cx="200" cy="200" r="135" />
+
+      <!-- Tick marks - drawn around 240° arc from 150° to 30° (going clockwise through bottom) -->
+      <g id="ticks"></g>
+
+      <!-- Active arc -->
+      <path id="arc" class="gauge-arc"
+            d="M 80,290 A 170,170 0 1 1 320,290"
+            stroke-dasharray="800"
+            stroke-dashoffset="800" />
+
+      <!-- Tick labels (icons placed at ring) -->
+      <g id="tickLabels"></g>
+    </svg>
+
+    <div class="needle" id="needle"></div>
+    <div class="hub"></div>
+
+    <div class="display">
+      <div class="num" id="dNum">— SELECT MODE —</div>
+      <div class="ic" id="dIc">⚙️</div>
+      <h3 id="dTitle">Choose a feature</h3>
+      <p id="dDesc">Click any of the six modes below to see the feature details.</p>
+    </div>
+
+    <div class="mini tl"><div class="lbl">FUEL</div>98%</div>
+    <div class="mini tr"><div class="lbl">MODE</div><span id="modeLbl">STANDBY</span></div>
+    <div class="mini bl"><div class="lbl">RPM</div><span id="rpm">0</span></div>
+    <div class="mini br"><div class="lbl">TEMP</div>72°</div>
+  </div>
+
+  <div class="modes" id="modes"></div>
+</div>
+
+<script>
+const FEATURES = [
+  { num: '01 / 06', ic: '🚗', title: 'Ride Sharing Made Simple', desc: 'Post your ride in seconds and start receiving requests instantly.', lbl: 'SHARING' },
+  { num: '02 / 06', ic: '💰', title: 'Cost-Smart Travel',         desc: 'Split travel expenses and reduce your daily travel cost significantly.', lbl: 'COST' },
+  { num: '03 / 06', ic: '⚡', title: 'Quick Ride Booking',        desc: 'Find available rides instantly with minimal effort and zero confusion.',  lbl: 'QUICK' },
+  { num: '04 / 06', ic: '📍', title: 'Flexible Routes',           desc: 'Short trips or long-distance journeys — everything works seamlessly.',   lbl: 'ROUTES' },
+  { num: '05 / 06', ic: '🔒', title: 'Trusted Connections',       desc: 'Verified users and transparent ride details for safer experiences.',     lbl: 'TRUST' },
+  { num: '06 / 06', ic: '⏱️', title: 'Save Time Daily',           desc: 'Skip long waiting and unnecessary delays — travel on your schedule.',    lbl: 'TIME' }
+];
+
+// Sweep arc: from -120° to +120° (relative to vertical-up) — 240° total span
+const SWEEP_START = -120;   // first tick
+const SWEEP_END   =  120;   // last tick
+const SPAN = SWEEP_END - SWEEP_START;
+
+// Draw ticks
+const ticksG = document.getElementById('ticks');
+const labelsG = document.getElementById('tickLabels');
+const cx = 200, cy = 200;
+
+for(let i = 0; i < 25; i++){       // small ticks
+  const t = i / 24;
+  const angle = (SWEEP_START + t * SPAN) * Math.PI / 180 - Math.PI / 2;
+  const r1 = 168, r2 = (i % 4 === 0) ? 150 : 158;
+  const x1 = cx + Math.cos(angle) * r1, y1 = cy + Math.sin(angle) * r1;
+  const x2 = cx + Math.cos(angle) * r2, y2 = cy + Math.sin(angle) * r2;
+  const tk = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  tk.setAttribute('class', i % 4 === 0 ? 'tick major' : 'tick');
+  tk.setAttribute('x1', x1); tk.setAttribute('y1', y1);
+  tk.setAttribute('x2', x2); tk.setAttribute('y2', y2);
+  ticksG.appendChild(tk);
+}
+
+// Draw 6 feature labels around the gauge
+FEATURES.forEach((f, i) => {
+  const t = (i + 0.5) / FEATURES.length;
+  const angle = (SWEEP_START + t * SPAN) * Math.PI / 180 - Math.PI / 2;
+  const r = 192;
+  const x = cx + Math.cos(angle) * r;
+  const y = cy + Math.sin(angle) * r;
+  const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  txt.setAttribute('x', x); txt.setAttribute('y', y);
+  txt.setAttribute('text-anchor', 'middle');
+  txt.setAttribute('dominant-baseline', 'middle');
+  txt.setAttribute('font-size', '20');
+  txt.textContent = f.ic;
+  labelsG.appendChild(txt);
+});
+
+// Mode buttons
+const modesEl = document.getElementById('modes');
+FEATURES.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.className = 'mode';
+  b.textContent = f.lbl;
+  b.addEventListener('click', () => select(i));
+  modesEl.appendChild(b);
+});
+
+// Select feature
+const needle = document.getElementById('needle');
+const arc    = document.getElementById('arc');
+const dNum   = document.getElementById('dNum');
+const dIc    = document.getElementById('dIc');
+const dTitle = document.getElementById('dTitle');
+const dDesc  = document.getElementById('dDesc');
+const modeLbl= document.getElementById('modeLbl');
+const rpm    = document.getElementById('rpm');
+
+function select(i){
+  const f = FEATURES[i];
+  const t = (i + 0.5) / FEATURES.length;
+  const angle = SWEEP_START + t * SPAN;   // degrees from vertical-up
+  needle.style.transform = `translate(-50%, -100%) rotate(${angle}deg)`;
+  // arc dasharray
+  const visible = (t * 800);
+  arc.style.strokeDashoffset = (800 - visible);
+
+  dNum.textContent   = f.num;
+  dIc.textContent    = f.ic;
+  dTitle.textContent = f.title;
+  dDesc.textContent  = f.desc;
+  modeLbl.textContent = f.lbl;
+  rpm.textContent = (1500 + i * 800).toLocaleString();
+
+  document.querySelectorAll('.mode').forEach((b, k) => b.classList.toggle('active', k === i));
+}
+
+// Auto-cycle on load to show off
+let auto = 0;
+const intv = setInterval(() => {
+  select(auto);
+  auto = (auto + 1) % FEATURES.length;
+}, 2400);
+
+// Stop auto when user interacts
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => clearInterval(intv)));
+</script>
+
+</body>
+</html>
